@@ -64,7 +64,7 @@ void ArgonAnalyzer::Execute() {
   Long64_t nentries_lar = fLiquidArgon->fChain->GetEntriesFast();
   // Loop over LAr entries
   for (Long64_t jentry=0; jentry<nentries_lar;jentry++) {
-  	 if(jentry%10000==0) cout<<"Event "<<jentry<<" starts"<<endl;
+  	 if(jentry%100000==0) cout<<"Event "<<jentry<<" starts"<<endl;
      fLiquidArgon->LoadTree(jentry);
      fLiquidArgon->fChain->GetEntry(jentry); 
      double energy_lar = fLiquidArgon->ctofEnergy; // use energy calculated by the unpacker
@@ -83,7 +83,7 @@ void ArgonAnalyzer::Execute() {
   Long64_t nentries_gar = fGasArgon->fChain->GetEntriesFast();
   // Loop over GAr entries
   for (Long64_t jentry=0; jentry<nentries_gar;jentry++) {
-  	 if(jentry%10000==0) cout<<"Event "<<jentry<<" starts"<<endl;
+  	 if(jentry%100000==0) cout<<"Event "<<jentry<<" starts"<<endl;
      fGasArgon->LoadTree(jentry);
      fGasArgon->fChain->GetEntry(jentry);
      double energy_gar = fGasArgon->ctofEnergy; 
