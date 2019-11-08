@@ -1,0 +1,12 @@
+*~
+bin
+tmp
+*.root
+*.log
+*.out
+*.bin
+*diagnostics_run*.txt
+*.o
+*.cxx
+*.d
+results
