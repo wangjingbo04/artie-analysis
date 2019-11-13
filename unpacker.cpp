@@ -545,9 +545,9 @@ int Unpack_Data(gzFile &gz_in, double begin, Input_Parameters input_params, Anal
                                                                 clic = sclr_totals.totals[4]-CLIC_lastTOT;
 
                                                                 scaler_timestamp = timestamp;
-                                                                Beam_lastTOT = Qbeam;
-                                                                T0s_lastTOT = t0s;
-                                                                CLIC_lastTOT = clic;
+                                                                Beam_lastTOT = sclr_totals.totals[1];
+                                                                T0s_lastTOT = sclr_totals.totals[2];
+                                                                CLIC_lastTOT = sclr_totals.totals[4];
                                                         }
                                                         if (bank32.fName[0]=='R' && bank32.fName[1]=='A' && bank32.fName[2]== 'T' && bank32.fName[3]=='E') {
 
