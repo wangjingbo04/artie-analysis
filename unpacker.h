@@ -18,7 +18,6 @@
 //ROOT Includes
 #include "TFile.h"
 
-
 //File Includes
 #include "structures.h"
 
@@ -27,9 +26,6 @@ using namespace std;
 //Function prototypes
 int Unpack_Data(gzFile &gz_in, double begin, Input_Parameters input_params, Analysis_Parameters *analysis_params);
 int Make_DANCE_Map();
-int Read_TimeDeviations(Input_Parameters input_params);
-int Make_Output_Diagnostics_File(int RunNumber);
-int Read_DetectorLoad_Histogram(Input_Parameters input_params);
 
 int Create_Unpacker_Histograms(Input_Parameters input_params);
 int Write_Unpacker_Histograms(TFile *fout, Input_Parameters input_params);

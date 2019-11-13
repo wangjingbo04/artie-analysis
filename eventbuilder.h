@@ -32,8 +32,6 @@ int Initialize_Eventbuilder(Input_Parameters input_params);
 int Build_Events(std::deque<DEVT_BANK> &datadeque, Input_Parameters input_params,Analysis_Parameters *analysis_params);
 
 int Create_Eventbuilder_Histograms(Input_Parameters input_params);
-int Write_Eventbuilder_Histograms(TFile *fout,Input_Parameters input_params, Analysis_Parameters *analysis_params);
-int Read_Moderation_Time_Graphs();
-  
+int Write_Eventbuilder_Histograms(TFile *fout,Input_Parameters input_params, Analysis_Parameters *analysis_params);  
  
 #endif

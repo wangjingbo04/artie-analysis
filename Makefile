@@ -18,13 +18,13 @@ ROOTGLIBS    := $(shell ${ROOTSYS}/bin/root-config --glibs)
 ROOTLDFLAGS  := $(shell ${ROOTSYS}/bin/root-config --ldflags)
 CXXFLAGS += $(ROOTCFLAGS)
 
-INCLUDES:= message.h calibrator.h validator.h eventbuilder.h analyzer.h main.h sort_functions.h unpacker.h unpack_vx725_vx730.h structures.h global.h 
+INCLUDES:= message.h eventbuilder.h analyzer.h sort_functions.h unpacker.h unpack_vx725_vx730.h structures.h global.h 
 
-OBJECTS:= message.o calibrator.o validator.o eventbuilder.o analyzer.o main.o sort_functions.o unpacker.o unpack_vx725_vx730.o
+OBJECTS:= message.o eventbuilder.o analyzer.o sort_functions.o unpacker.o unpack_vx725_vx730.o main.o
 
 LIBS  = -lm $(ROOTGLIBS) -lz -lbz2
 
-SRCS:= message.cpp calibrator.cpp validator.cpp eventbuilder.cpp analyzer.cpp main.cpp sort_functions.cpp unpacker.cpp unpack_vx725_vx730.cpp 
+SRCS:= message.cpp eventbuilder.cpp analyzer.cpp main.cpp sort_functions.cpp unpacker.cpp unpack_vx725_vx730.cpp 
 
 all: main
 

@@ -1,8 +1,8 @@
 //***************************//
 //*  Christopher J. Prokop  *//
 //*  cprokop@lanl.gov       *//
-//*  analyzer.h             *// 
-//*  Last Edit: 05/08/18    *//  
+//*  analyzer.h             *//
+//*  Last Edit: 05/08/18    *//
 //***************************//
 
 #ifndef ANALYZER_H
@@ -11,7 +11,7 @@
 //File Includes
 #include "structures.h"
 
-//C/C++ Includes 
+//C/C++ Includes
 #include <vector>
 
 //ROOT Includes
@@ -29,7 +29,5 @@ int Analyze_Data(std::vector<DEVT_BANK> eventvector,Input_Parameters input_param
 int Write_Analyzer_Histograms(TFile *fout, Input_Parameters input_params);
 int Read_Energy_Calibrations( Input_Parameters input_params);
 int Make_Time_Deviations(int RunNumber);
-double GetEnergyFromTOF(double tof);
-
 
 #endif
