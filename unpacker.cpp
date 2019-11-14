@@ -182,6 +182,16 @@ double Calculate_Fractional_Time(uint16_t waveform[], uint32_t Ns, uint8_t dual_
         return dT;
 }
 
+std::vector<uint16_t> getWFM(uint16_t waveform[], uint32_t Ns) {
+        // naive and slow
+        //vector<uint16_t> wfm_tmp;
+        //for (uint32_t i=0; i<Ns; ++i) wfm_tmp.push_back(waveform[i]);
+        // fast
+        vector<uint16_t> wfm_tmp(waveform, waveform+Ns);
+
+        return wfm_tmp;
+}
+
 int Unpack_Data(gzFile &gz_in, double begin, Input_Parameters input_params, Analysis_Parameters *analysis_params) {
         ofstream faillog;
         faillog.open("Readout_Status_Failures.txt", ios::app);
@@ -239,7 +249,7 @@ int Unpack_Data(gzFile &gz_in, double begin, Input_Parameters input_params, Anal
         uint32_t Failure_Status[20]; //0x8178 Board Failure Status
         uint32_t Readout_Status[20]; //0xEF04 Readout Status
         uint32_t Register_0x8504n[20][8]; //0x8500 + 4n (Tells how many buffers are left to readout in each pair)
-        uint32_t Register_0x1n2C[20][16];
+        uint32_t Register_0x1n2C[20][16]; //0x1n2C
 
         //channel vector
         vector<int> channels;
@@ -368,9 +378,8 @@ int Unpack_Data(gzFile &gz_in, double begin, Input_Parameters input_params, Anal
 
                                                                         //Make sure the board header ID is 10 before proceeding
                                                                         if(vx725_vx730_board_data.header != 10) {
-                                                                                cout<<RED<<"Unpacker [ERROR] CAEN Data Header is NOT 10!"<<endl;
-                                                                                cout<<"Entries: "<<EVTS<<" Total Entries: "<<analysis_params->entries_unpacked<<endl;
-                                                                                cout<<"Unpacker [ERROR] Data beyond this point would be corrupt and thus I am exiting to analysis!"<<RESET<<endl;
+                                                                                umsg.str(""); umsg<<"CAEN Data Header is NOT 10! \nEntries: "<<EVTS<<" Total Entries: "<<analysis_params->entries_unpacked<<" \nData beyond this point would be corrupt. Exiting analysis!";
+                                                                                DANCE_Error("Unpacker",umsg.str());
                                                                                 run = false;
                                                                                 return -1;
                                                                                 break;
@@ -456,7 +465,7 @@ int Unpack_Data(gzFile &gz_in, double begin, Input_Parameters input_params, Anal
                                                                                                 db_arr[EVTS].timestamp *= 2.; //timestamp now in ns
                                                                                                 db_arr[EVTS].timestamp += dT; //Full timestamp in ns
 
-                                                                                                if(analysis_params->wf_integral/(1.0*db_arr[EVTS].Islow) < 0.05 || analysis_params->wf_integral/(1.0*db_arr[EVTS].Islow) > 0.1 ) {
+                                                                                                if(analysis_params->wf_integral/(1.*db_arr[EVTS].Islow) < 0.05 || analysis_params->wf_integral/(1.*db_arr[EVTS].Islow) > 0.1 ) {
                                                                                                         db_arr[EVTS].pileup_detected=1; //Full timestamp in ns
                                                                                                 }
                                                                                                 else {
@@ -469,6 +478,7 @@ int Unpack_Data(gzFile &gz_in, double begin, Input_Parameters input_params, Anal
                                                                                                 db_arr[EVTS].t0s = t0s;
                                                                                                 db_arr[EVTS].Qbeam = Qbeam;
                                                                                                 db_arr[EVTS].clic = clic;
+                                                                                                db_arr[EVTS].wfm = getWFM(vx725_vx730_psd_data.analog_probe1, db_arr[EVTS].Ns);
 
                                                                                                 //keep track of the smallest timestamp
                                                                                                 if(db_arr[EVTS].TOF<analysis_params->smallest_timestamp) {
@@ -768,7 +778,8 @@ int Unpack_Data(gzFile &gz_in, double begin, Input_Parameters input_params, Anal
                                 } //End of EventHeader gzret > 0
                         } //End of caen2018 format check
                         else {
-                                cout<<RED<<"Unpacker: [ERROR] I dont understand Data Format "<<input_params.DataFormat<<RESET<<endl;
+                                umsg.str(""); umsg<<"Unrecognized Data Format "<<input_params.DataFormat;
+                                DANCE_Error("Unpacker",umsg.str());
                                 return -1;
                         }
 
@@ -779,14 +790,14 @@ int Unpack_Data(gzFile &gz_in, double begin, Input_Parameters input_params, Anal
                                 //Sort this block of data
                                 func_ret = sort_array(db_arr,datadeque,EVTS,input_params,analysis_params);
                                 if(func_ret) {
-                                        cout<<RED<<"Problem with sort_array in the MIDAS Reader"<<RESET<<endl;
+                                        DANCE_Error("Unpacker","Problem with sort_array in the MIDAS Reader");
                                         return -1;
                                 }
 
                                 //Eventbuild
                                 func_ret = Build_Events(datadeque,input_params,analysis_params);
                                 if(func_ret) {
-                                        cout<<RED<<"Problem with build_events in the MIDAS Reader"<<RESET<<endl;
+                                        DANCE_Error("Unpacker","Problem with build_events in the MIDAS Reader");
                                         return -1;
                                 }
 
@@ -811,7 +822,7 @@ int Unpack_Data(gzFile &gz_in, double begin, Input_Parameters input_params, Anal
                         //Sort this block of data
                         func_ret = sort_array(db_arr,datadeque,EVTS,input_params,analysis_params);
                         if(func_ret) {
-                                cout<<RED<<"Problem with sort_array in the empty stage of the MIDAS Reader"<<RESET<<endl;
+                                DANCE_Error("Unpacker","Problem with sort_array in the empty stage of the MIDAS Reader");
                                 return -1;
                         }
                         umsg.str(""); umsg<<"Sort "<<EVTS<<" events and func_ret="<<func_ret;
@@ -829,7 +840,7 @@ int Unpack_Data(gzFile &gz_in, double begin, Input_Parameters input_params, Anal
                         //Eventbuild
                         func_ret = Build_Events(datadeque,input_params,analysis_params);
                         if(func_ret) {
-                                cout<<RED<<"Problem with build_events in the empty stage of the MIDAS Reader"<<RESET<<endl;
+                                DANCE_Error("Unpacker","Problem with build_events in the empty stage of the MIDAS Reader");
                                 return -1;
                         }
 
@@ -890,21 +901,13 @@ int Initialize_Unpacker(Input_Parameters input_params) {
         //initialize DANCE Map
         func_ret +=  Make_DANCE_Map();
 
-        //initiliaze the time deviations
-        //func_ret += Read_TimeDeviations(input_params);
-
-        //Make the ouput diagnostics file
-        //if(input_params.Analysis_Stage == 0 && (strcmp(input_params.DataFormat.c_str(),"caen2018") == 0) && input_params.Read_Simulation==0) {
-        //        func_ret += Make_Output_Diagnostics_File(input_params.RunNumber);
-        //}
-
         if(func_ret==0) {
                 DANCE_Success("Unpacker","Initialized");
         }
         else {
                 DANCE_Error("Unpacker","Initilization Failed. Exiting!");
         }
-        return func_ret;
 
+        return func_ret;
 }
 

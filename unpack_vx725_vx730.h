@@ -1,8 +1,8 @@
 //***************************//
 //*  Christopher J. Prokop  *//
 //*  cprokop@lanl.gov       *//
-//*  unpack_vx735_vx730.h   *// 
-//*  Last Edit: 07/23/18    *//  
+//*  unpack_vx735_vx730.h   *//
+//*  Last Edit: 07/23/18    *//
 //***************************//
 
 #ifndef UNPACK_VX725_VX730_H
@@ -15,10 +15,10 @@
 
 //Vx725_Vx730 board header struct
 struct V1730_Header_t {
-  uint32_t dataword_1;
-  uint32_t dataword_2;
-  uint32_t dataword_3;
-  uint32_t dataword_4;
+        uint32_t dataword_1;
+        uint32_t dataword_2;
+        uint32_t dataword_3;
+        uint32_t dataword_4;
 };
 
 //Vx725_Vx730 board header masks
@@ -27,7 +27,7 @@ struct V1730_Header_t {
 #define Vx725_Vx730_BOARDAGGSIZE_MASK       0x0FFFFFFF  //bits 0 to 27 inclusive
 //WORD 2
 #define Vx725_Vx730_BOARDID_MASK            0xF8000000  //bits 27 to 31 inclusive
-#define Vx725_Vx730_PATTERN_MASK            0x004FFF00  //bits 8 to 22 inclusive 
+#define Vx725_Vx730_PATTERN_MASK            0x004FFF00  //bits 8 to 22 inclusive
 #define Vx725_Vx730_CHANNEL_MASK            0x000000FF  //bits 0 to 7 inclussive
 //WORD 3
 #define Vx725_Vx730_BOARDAGGCOUNTER_MASK    0x004FFFFF  //bits 0 to 22 inclusive
@@ -37,17 +37,17 @@ struct V1730_Header_t {
 
 //Vx725_Vx730 board header data
 struct Vx725_Vx730_Board_Data_t {
-  //WORD 1
-  uint8_t header;                                       //bits 28 to 31 inclusive 
-  uint32_t boardaggsize;                                //bits 0 to 27 inclusive
-  //WORD 2
-  uint8_t boardid;                                      //bits 27 to 31 inclusive
-  uint16_t pattern;                                     //bits 8 to 22 inclusive
-  uint8_t channelmask;                                  //bits 0 to 7 inclusive
-  //WORD 3
-  uint32_t boardaggcounter;                             //bits 0 to 22 inclusive
-  //WORD 4 
-  uint32_t boardaggtime;                                //bits 0 to 31 inclusive
+        //WORD 1
+        uint8_t header;                                 //bits 28 to 31 inclusive
+        uint32_t boardaggsize;                          //bits 0 to 27 inclusive
+        //WORD 2
+        uint8_t boardid;                                //bits 27 to 31 inclusive
+        uint16_t pattern;                               //bits 8 to 22 inclusive
+        uint8_t channelmask;                            //bits 0 to 7 inclusive
+        //WORD 3
+        uint32_t boardaggcounter;                       //bits 0 to 22 inclusive
+        //WORD 4
+        uint32_t boardaggtime;                          //bits 0 to 31 inclusive
 };
 
 int unpack_vx725_vx730_board_data(V1730_Header_t *v1730_header, Vx725_Vx730_Board_Data_t *vx725_vx730_board_data);
@@ -55,14 +55,14 @@ int unpack_vx725_vx730_board_data(V1730_Header_t *v1730_header, Vx725_Vx730_Boar
 
 //Channel Aggregate Header
 struct V1730_ChAgg_Header_t {
-  uint32_t dataword_1;
-  uint32_t dataword_2;
+        uint32_t dataword_1;
+        uint32_t dataword_2;
 };
 
 //Vx725_Vx730 PSD masks
 //WORD 1
 #define Vx725_Vx730_PSD_CHAGGHEADER_MASK    0x80000000  //bit 31
-#define Vx725_Vx730_PSD_CHAGGSIZE_MASK      0x003FFFFF  //bits 0 to 21 inclusive 
+#define Vx725_Vx730_PSD_CHAGGSIZE_MASK      0x003FFFFF  //bits 0 to 21 inclusive
 //WORD 2
 #define Vx725_Vx730_PSD_DT_MASK             0x80000000  //bit 31
 #define Vx725_Vx730_PSD_EQ_MASK             0x40000000  //bit 30
@@ -93,50 +93,50 @@ struct V1730_ChAgg_Header_t {
 
 //DPP-PSD Vx725_Vx730
 struct Vx725_Vx730_PSD_Data_t {
-  //WORD 1 
-  uint8_t chagg_header;                                 //bit 31
-  uint32_t chagg_size;                                  //bits 0 to 21 inclusive 
-  //WORD 2
-  uint8_t dual_trace;                                   //bit 31
-  uint8_t charge_enabled;                               //bit 30
-  uint8_t time_enabled;                                 //bit 29
-  uint8_t extras_enabled;                               //bit 28
-  uint8_t waveform_enabled;                             //bit 27
-  uint8_t extras_option;                                //bits 24 to 26 inclusive
-  uint8_t ap;                                           //bits 22 to 23 inclusive
-  uint8_t dp2;                                          //bits 19 to 21 inclusive
-  uint8_t dp1;                                          //bits 16 to 18 inclusive
-  uint16_t nsdb8;                                       //bits 0 to 15 inclusive
-  //WORD 3
-  uint8_t channel;                                      //bit 31
-  uint32_t trigger_time_tag;                            //bits 0 to 30 inclusive
-  //WORDS 4 to N-2
-  uint16_t analog_probe1[MAX_PROBE_LENGTH];             //bits 0 to 13 inclusive
-  uint16_t analog_probe2[MAX_PROBE_LENGTH];             //bits 16 to 29 inclusive
-  uint8_t digital_probe1[MAX_PROBE_LENGTH];             //bit 31,15
-  uint8_t digital_probe2[MAX_PROBE_LENGTH];             //bit 30,14
-  //WORD N-1
-  uint32_t extras;                                      //bits 0 to 31 inclusive
-  uint16_t extended_time_stamp;
-  uint16_t baseline_timesfour;
-  uint16_t flags;
-  uint16_t fine_time_stamp;
-  uint16_t lost_trigger_counter;
-  uint16_t total_trigger_counter;
-  uint16_t cfd_sazc;
-  uint16_t cfd_sbzc;
-  //WORD N
-  uint16_t qlong;                                       //bits 16 to 31 inclusive
-  uint8_t pur;                                          //bit 15
-  uint16_t qshort;                                      //bits 0 to 14 inclusive
+        //WORD 1
+        uint8_t chagg_header;                           //bit 31
+        uint32_t chagg_size;                            //bits 0 to 21 inclusive
+        //WORD 2
+        uint8_t dual_trace;                             //bit 31
+        uint8_t charge_enabled;                         //bit 30
+        uint8_t time_enabled;                           //bit 29
+        uint8_t extras_enabled;                         //bit 28
+        uint8_t waveform_enabled;                       //bit 27
+        uint8_t extras_option;                          //bits 24 to 26 inclusive
+        uint8_t ap;                                     //bits 22 to 23 inclusive
+        uint8_t dp2;                                    //bits 19 to 21 inclusive
+        uint8_t dp1;                                    //bits 16 to 18 inclusive
+        uint16_t nsdb8;                                 //bits 0 to 15 inclusive
+        //WORD 3
+        uint8_t channel;                                //bit 31
+        uint32_t trigger_time_tag;                      //bits 0 to 30 inclusive
+        //WORDS 4 to N-2
+        uint16_t analog_probe1[MAX_PROBE_LENGTH];       //bits 0 to 13 inclusive
+        uint16_t analog_probe2[MAX_PROBE_LENGTH];       //bits 16 to 29 inclusive
+        uint8_t digital_probe1[MAX_PROBE_LENGTH];       //bit 31,15
+        uint8_t digital_probe2[MAX_PROBE_LENGTH];       //bit 30,14
+        //WORD N-1
+        uint32_t extras;                                //bits 0 to 31 inclusive
+        uint16_t extended_time_stamp;
+        uint16_t baseline_timesfour;
+        uint16_t flags;
+        uint16_t fine_time_stamp;
+        uint16_t lost_trigger_counter;
+        uint16_t total_trigger_counter;
+        uint16_t cfd_sazc;
+        uint16_t cfd_sbzc;
+        //WORD N
+        uint16_t qlong;                                 //bits 16 to 31 inclusive
+        uint8_t pur;                                    //bit 15
+        uint16_t qshort;                                //bits 0 to 14 inclusive
 
-  uint16_t individual_chagg_size;                        //size of the individual channels in the aggregate (in 32-bit words)
+        uint16_t individual_chagg_size;                  //size of the individual channels in the aggregate (in 32-bit words)
 };
 
 //Vx725_Vx730 PHA masks
 //WORD 1
 #define Vx725_Vx730_PHA_CHAGGHEADER_MASK    0x80000000  //bit 31
-#define Vx725_Vx730_PHA_CHAGGSIZE_MASK      0x7FFFFFFF  //bits 0 to 30 inclusive 
+#define Vx725_Vx730_PHA_CHAGGSIZE_MASK      0x7FFFFFFF  //bits 0 to 30 inclusive
 //WORD 2
 #define Vx725_Vx730_PHA_DT_MASK             0x80000000  //bit 31
 #define Vx725_Vx730_PHA_EE_MASK             0x40000000  //bit 30
@@ -168,44 +168,44 @@ struct Vx725_Vx730_PSD_Data_t {
 
 //DPP-PHA Vx725_Vx730
 struct Vx725_Vx730_PHA_Data_t {
-  //WORD 1 
-  uint8_t chagg_header;                                //bit 31
-  uint32_t chagg_size;                                 //bits 0 to 31 inclusive 
-  //WORD 2
-  uint8_t dual_trace;                                  //bit 31
-  uint8_t energy_enabled;                              //bit 30
-  uint8_t time_enabled;                                //bit 29
-  uint8_t extras2_enabled;                             //bit 28
-  uint8_t waveform_enabled;                            //bit 27
-  uint8_t extras2_option;                              //bits 24 to 26 inclusive
-  uint8_t ap1;                                         //bits 22 to 23 inclusive
-  uint8_t ap2;                                         //bits 20 to 21 inclusive
-  uint8_t dp;                                          //bits 16 to 19 inclusive
-  uint16_t nsdb8;                                      //bits 0 to 15 inclusive
-  //WORD 3
-  uint8_t channel; //bit 31
-  uint32_t trigger_time_tag;                           //bits 0 to 30 inclusive
-  //WORDS 4 to N-2
-  uint16_t analog_probe1[MAX_PROBE_LENGTH];            //bits 0 to 13 inclusive
-  uint16_t analog_probe2[MAX_PROBE_LENGTH];            //bits 16 to 29 inclusive
-  uint8_t digital_probe1[MAX_PROBE_LENGTH];            //bit 31,15
-  uint8_t digital_probe2[MAX_PROBE_LENGTH];            //bit 30,14
-  //WORD N-1
-  uint32_t extras2;                                    //bits 0 to 31 inclusive
-  uint16_t extended_time_stamp;
-  uint16_t baseline_timesfour;
-  uint16_t flags;
-  uint16_t fine_time_stamp;
-  uint16_t lost_trigger_counter;
-  uint16_t total_trigger_counter;
-  uint16_t sample_before_zc;
-  uint16_t sample_after_zc;
-  //WORD N
-  uint8_t extras;                                      //bits 16 to 20 inclusive
-  uint8_t pur;                                         //bit 15
-  uint16_t energy;                                     //bits 0 to 14 inclusive
+        //WORD 1
+        uint8_t chagg_header;                          //bit 31
+        uint32_t chagg_size;                           //bits 0 to 31 inclusive
+        //WORD 2
+        uint8_t dual_trace;                            //bit 31
+        uint8_t energy_enabled;                        //bit 30
+        uint8_t time_enabled;                          //bit 29
+        uint8_t extras2_enabled;                       //bit 28
+        uint8_t waveform_enabled;                      //bit 27
+        uint8_t extras2_option;                        //bits 24 to 26 inclusive
+        uint8_t ap1;                                   //bits 22 to 23 inclusive
+        uint8_t ap2;                                   //bits 20 to 21 inclusive
+        uint8_t dp;                                    //bits 16 to 19 inclusive
+        uint16_t nsdb8;                                //bits 0 to 15 inclusive
+        //WORD 3
+        uint8_t channel; //bit 31
+        uint32_t trigger_time_tag;                     //bits 0 to 30 inclusive
+        //WORDS 4 to N-2
+        uint16_t analog_probe1[MAX_PROBE_LENGTH];      //bits 0 to 13 inclusive
+        uint16_t analog_probe2[MAX_PROBE_LENGTH];      //bits 16 to 29 inclusive
+        uint8_t digital_probe1[MAX_PROBE_LENGTH];      //bit 31,15
+        uint8_t digital_probe2[MAX_PROBE_LENGTH];      //bit 30,14
+        //WORD N-1
+        uint32_t extras2;                              //bits 0 to 31 inclusive
+        uint16_t extended_time_stamp;
+        uint16_t baseline_timesfour;
+        uint16_t flags;
+        uint16_t fine_time_stamp;
+        uint16_t lost_trigger_counter;
+        uint16_t total_trigger_counter;
+        uint16_t sample_before_zc;
+        uint16_t sample_after_zc;
+        //WORD N
+        uint8_t extras;                                //bits 16 to 20 inclusive
+        uint8_t pur;                                   //bit 15
+        uint16_t energy;                               //bits 0 to 14 inclusive
 
-  uint16_t individual_chagg_size;                        //size of the individual channels in the aggregate (in 32-bit words)
+        uint16_t individual_chagg_size;                  //size of the individual channels in the aggregate (in 32-bit words)
 };
 
 

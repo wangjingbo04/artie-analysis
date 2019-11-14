@@ -6,20 +6,6 @@
 //*  Last Edit: 09/29/19      *//
 //*****************************//
 
-// FUnctions in this file
-//     Initialize_Eventbuilder
-//     Build_Events
-//     Read_Moderation_Time
-//     Create_Eventbuilder_Histograms
-//     Write_Event_Builder_Histograms
-// Other functions needed
-//     Check_ULD
-//     Check_Threshold
-//     Check_Retrigger
-//     Check_Alpha
-//     Check_Gamma
-//     Analyze_Data
-
 //File includes
 #include "global.h"
 #include "analyzer.h"
@@ -85,8 +71,6 @@ int Build_Events(deque<DEVT_BANK> &datadeque, Input_Parameters input_params, Ana
 
                         //Update analysis params
                         analysis_params->last_timestamp[datadeque[0].ID] = datadeque[0].timestamp;
-                        analysis_params->last_Islow[datadeque[0].ID] = datadeque[0].Islow;
-                        analysis_params->last_Eslow[datadeque[0].ID] = datadeque[0].Eslow;
 
                         if(datadeque[0].Valid != 1) {
                                 analysis_params->entries_invalid++;
@@ -95,8 +79,6 @@ int Build_Events(deque<DEVT_BANK> &datadeque, Input_Parameters input_params, Ana
                         }
                         else {
                                 analysis_params->last_valid_timestamp[datadeque[0].ID] = datadeque[0].timestamp;
-                                analysis_params->last_valid_Islow[datadeque[0].ID] = datadeque[0].Islow;
-                                analysis_params->last_valid_Eslow[datadeque[0].ID] = datadeque[0].Eslow;
 
                                 if(datadeque[0].ID == 2 || datadeque[0].ID == 3) { // OREA detector coincidence
 

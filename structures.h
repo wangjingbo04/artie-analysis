@@ -15,6 +15,7 @@
 // C/C++ includes
 #include <stdint.h>  //uint16_t, uint32_t, uint64_t
 #include <string>
+#include <vector>
 
 /*size of the CEVT_BANK P Array*/
 #define MaxHitsPerT0 500000
@@ -88,24 +89,6 @@ struct User_Data_t {
         uint32_t user_extra;
 };
 
-
-//CAEN 2015
-typedef struct {
-        uint64_t position;
-        uint32_t extras;
-        uint16_t width;
-        uint16_t detector_id;
-        uint16_t integral[2];
-} CEVT_BANK;
-
-typedef struct {
-        uint32_t N;
-        CEVT_BANK P[MaxHitsPerT0];
-        short wavelets[MaxHitsPerT0][1024]; // this ties to the wavelets with P
-        short imported_peaks[256][16384]; // this is actually supported channels / supported length of PXXX bank
-        short something[10000]; // this is actually supported channels / supported length of PXXX bank
-} test_struct_cevt;
-
 typedef struct {
         double timestamp;  // timestamp
         uint16_t Ns;         // number of samples in waveform
@@ -114,98 +97,19 @@ typedef struct {
         uint8_t board;       // board number
         uint8_t channel;     // channel number
         double TOF;          // Time of Flight in ns
-        double TOF_Corr;     // Corrected Time of Flight in ns
-        double Eslow;        // Calibrated slow integral
-        double Efast;        // Calibrated fast integral
         uint16_t ID;         // Extracted ID using DANCE Map
         uint8_t Valid;       // Valid Flag
-        uint8_t IsGamma;     // Gamma Flag
-        uint8_t IsAlpha;     // Alpha Flag
-        uint8_t IsNeutron; // Neutron flag- added for DICER
         uint8_t InvalidReason; // Reason the entry is invalid
         int pileup_detected;  //Pileup detection from integral ratios
-        
+
+        // additional variables - ARTIE
         double scaler_timestamp;
         double t0s;
         double Qbeam;
         double clic;
+        std::vector<uint16_t> wfm;
 
 } DEVT_BANK;
-
-
-//Output of stage 0 bin
-typedef struct {
-        double timestamp;           // Time-Of-Flight in ns
-        uint16_t Ifast;     // short integral
-        uint16_t Islow;      // long integral
-        uint16_t ID;          // ID from DANCE Map 0 to 161 are dance //241 to 244 are beam monitors //200 is t0
-} DEVT_STAGE1;
-
-
-// DANCE event
-typedef struct {
-        double En[162];           //Neutron energy from TOF
-        double En_corr[162];      //Neutron energy from TOF corrected for moderator function
-        double timestamp[162]; //Timestamp of the crystal
-        double tof[162];     //Neutron Time-Of-Flight from each crystal
-        double tof_corr[162]; //Neutron Time-Of-Flight from each crystal corrected for moderator function
-        uint16_t Crystal_mult; //DANCE crystal multiplicity
-        uint16_t Cluster_mult; //DANCE cluster multiplicity
-        uint16_t Crystal_ID[162]; //DANCE crystal ID
-        uint16_t Cluster_ID[162]; //DANCE cluster ID
-        uint16_t Ifast[162]; //Uncalibrated fast integral
-        uint16_t Islow[162]; //Uncalibrated slow integral
-        double Ecluster[162]; //Calibrated cluster energy (From sum of crystal ESlow in the cluster)
-        double Ecrystal[162]; //Calibrated crystal energy from ESlow
-        double ESum;         //Total DANCE Event energy from sum of crystal ESlow in the event
-        uint16_t Valid;      //Valid event flag
-        int pileup_detected;
-} DANCE_Event;
-
-// U235 Beam Monitor event
-typedef struct {
-        double En;           //Neutron energy from TOF
-        double En_corr;      //Neutron energy from TOF corrected for moderator function
-        double tof;          //Neutron Time-Of-Flight
-        double tof_corr;     //Neutron Time-Of-Flight corrected for moderator function
-        uint16_t Ifast;      //Uncalibrated fast integral
-        uint16_t Islow;      //Uncalibrated slow integral
-        uint16_t Valid;      //Valid event flag
-} U235_Event;
-
-// He3 Beam Monitor event
-typedef struct {
-        double En;           //Neutron energy from TOF
-        double En_corr;      //Neutron energy from TOF corrected for moderator function
-        double tof;          //Neutron Time-Of-Flight
-        double tof_corr;     //Neutron Time-Of-Flight corrected for moderator function
-        uint16_t Ifast;      //Uncalibrated fast integral
-        uint16_t Islow;      //Uncalibrated slow integral
-        uint16_t Valid;      //Valid event flag
-} He3_Event;
-
-// Li6 Beam Monitor event
-typedef struct {
-        double En;           //Neutron energy from TOF
-        double En_corr;      //Neutron energy from TOF corrected for moderator function
-        double tof;          //Neutron Time-Of-Flight
-        double tof_corr;     //Neutron Time-Of-Flight corrected for moderator function
-        uint16_t Ifast;      //Uncalibrated fast integral
-        uint16_t Islow;      //Uncalibrated slow integral
-        uint16_t Valid;      //Valid event flag
-} Li6_Event;
-
-// Background Beam Monitor event
-typedef struct {
-        double En;           //Neutron energy from TOF
-        double En_corr;      //Neutron energy from TOF corrected for moderator function
-        double tof;          //Neutron Time-Of-Flight
-        double tof_corr;     //Neutron Time-Of-Flight corrected for moderator function
-        uint16_t Ifast;      //Uncalibrated fast integral
-        uint16_t Islow;      //Uncalibrated slow integral
-        uint16_t Valid;      //Valid event flag
-} Bkg_Event;
-
 
 //Input parameters
 typedef struct {
@@ -294,8 +198,5 @@ typedef struct {
         double largest_timestamp;
         double wf_integral;
 } Analysis_Parameters;
-
-
-
 
 #endif

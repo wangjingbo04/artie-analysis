@@ -1,8 +1,8 @@
 //***************************//
 //*  Christopher J. Prokop  *//
 //*  cprokop@lanl.gov       *//
-//*  unpacker.h             *// 
-//*  Last Edit: 05/08/18    *//  
+//*  unpacker.h             *//
+//*  Last Edit: 05/08/18    *//
 //***************************//
 
 #ifndef UNPACKER_H
@@ -14,6 +14,7 @@
 #include <string.h>
 #include <iostream>
 #include <stdint.h>
+#include <vector>
 
 //ROOT Includes
 #include "TFile.h"
@@ -30,6 +31,7 @@ int Make_DANCE_Map();
 int Create_Unpacker_Histograms(Input_Parameters input_params);
 int Write_Unpacker_Histograms(TFile *fout, Input_Parameters input_params);
 double Calculate_Fractional_Time(uint16_t waveform[], uint32_t Ns, uint8_t dual_trace, uint16_t model, Analysis_Parameters *analysis_params);
+std::vector<uint16_t> getWFM(uint16_t waveform[], uint32_t Ns);
 int Make_Output_Binfile( Input_Parameters input_params);
 int Initialize_Unpacker(Input_Parameters input_params);
 
