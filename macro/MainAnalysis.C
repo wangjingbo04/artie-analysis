@@ -22,12 +22,21 @@ void MainAnalysis() {
 	
 	// Load liquid argon data
 	ArtieData* lardata = new ArtieData(); // liquid argon data
-	lardata->AddFile("../stage0_root/S0Run_20852_500ns_CW_0ns_CBT_0ns_DEBT.root"); // Add files to Data objects
+	for(int i=20830; i<20861; i++) {
+	  TString filename = Form("../stage0_root/S0Run_%d_500ns_CW_0ns_CBT_0ns_DEBT.root", i);	
+	  lardata->AddFile(filename);
+	}
+	//lardata->AddFile("../stage0_root/S0Run_20852_500ns_CW_0ns_CBT_0ns_DEBT.root"); // Add files to Data objects
 	//lardata->AddFile("../stage0_root/S0Run_20853_500ns_CW_0ns_CBT_0ns_DEBT.root"); //can add more files in this way
 	
 	// Load gaseous argon data
 	ArtieData* gardata = new ArtieData(); // gaseous argon data
-	gardata->AddFile("../stage0_root/S0Run_20855_500ns_CW_0ns_CBT_0ns_DEBT.root");
+	for(int i=21014; i<21023; i++) {
+	  TString filename = Form("../stage0_root/S0Run_%d_500ns_CW_0ns_CBT_0ns_DEBT.root", i);	
+	  gardata->AddFile(filename);
+	}
+	//gardata->AddFile("../stage0_root/S0Run_20855_500ns_CW_0ns_CBT_0ns_DEBT.root");
+	
 	
 	// Load data to ArgonAnalyzer class.
 	ArgonAnalyzer *ArgonAna = new ArgonAnalyzer(objmanager); // launch ArgonAna

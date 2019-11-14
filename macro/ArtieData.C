@@ -36,6 +36,7 @@ void ArtieData::AddFile(TString file) {
     std::cout << "   ... total entries=" << fChain->GetEntries() << std::endl;
   }
   TFile f(file);
+  if(f.IsZombie()) return;
   fScaler += ((TH1I*)f.Get("Scalers"))->GetBinContent(2)/1e7;
   f.Close();
   return;
