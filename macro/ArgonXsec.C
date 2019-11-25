@@ -20,7 +20,7 @@ void ArgonXsec() {
 	// set styles
 	SetArtieStyle();
 	// copy root file
-	gSystem->Exec("rm output/ArgonXsec.root");
+	//gSystem->Exec("rm output/ArgonXsec.root");
 	gSystem->Exec("cp output/ArgonObject.root output/ArgonXsec.root");
 	// open root File
 	TFile* f = new TFile("output/ArgonXsec.root", "update");
@@ -206,7 +206,7 @@ void PlotArgon(TFile* f) {
 	c[ir]->SetLogy();   
 	henergy_gar->SetTitle("Energy from TOF (log bin)");      
   henergy_gar->SetXTitle("Energy [eV]");
-  henergy_gar->SetYTitle("Count [/eV]");
+  henergy_gar->SetYTitle("Count [/keV]");
   //henergy_gar->GetYaxis()->SetRangeUser(0,henergy_gar->GetMaximum()*1.6);
   henergy_gar->SetLineColor(4);
   henergy_gar->SetMarkerStyle(20);
@@ -214,7 +214,7 @@ void PlotArgon(TFile* f) {
   //henergy_gar->SetMinimum(0);
   henergy_gar->Draw("PE");
   henergy_lar->SetXTitle("Energy [eV]");
-  henergy_lar->SetYTitle("Count [/eV]");
+  henergy_lar->SetYTitle("Count [/keV]");
   henergy_lar->SetLineColor(2);
   henergy_lar->SetMarkerStyle(20);
   henergy_lar->SetMarkerColor(2);
