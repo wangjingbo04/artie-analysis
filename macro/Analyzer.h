@@ -1,0 +1,65 @@
+/*************************************************************************
+    > File Name: Analyzer.h
+    > Author: Jingbo Wang
+    > Mail: jiowang@ucdavis.edu 
+    > Created Time: Tue Nov  5 16:57:30 2019
+ ************************************************************************/
+
+#ifndef Analyzer_h
+#define Analyzer_h
+
+class Analyzer {
+public :  
+  Analyzer(ArtieData* data, TString runtype);
+  virtual ~Analyzer();
+  virtual int Cut(Long64_t entry);
+  virtual void Initialize();
+  virtual void Execute();
+  virtual void Finalize(); 
+  
+private:         
+  ArtieData *fEvt;
+  TString fRuntype;
+  
+  //histograms
+  TH1D* fhTofLinearBin;
+  TH1D* fhEneLinearBin;
+  TH1D* fhEneLogBin;
+  
+  TH1D* fhScaler;
+  TH1D* fht0s;
+  TH1D* fhQbeam; 
+  TH1D* fhClic;  
+  
+  TH2D* fhRetrigger;
+  TH2D* fhIfast_vs_Islow;
+  
+  TH1I *hQbeamTot;
+
+};
+
+#endif
+
+#ifdef Analyzer_cxx
+
+Analyzer::Analyzer(ArtieData* data, TString runtype) {
+  //fObjManager = obj;
+  fEvt = data;
+  fRuntype = runtype;
+  Initialize();
+}
+
+Analyzer::~Analyzer() {
+	
+}
+
+int Analyzer::Cut(Long64_t entry)
+{
+// This function may be called from Execute().
+// returns  1 if entry is accepted.
+// returns -1 otherwise.
+   return 1;
+}
+
+
+#endif // #ifdef Analyzer_cxx

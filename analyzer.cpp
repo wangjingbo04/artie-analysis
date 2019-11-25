@@ -32,9 +32,10 @@ double previousT0=0.;
 double previousCoinc=0.;
 
 TTree* artie;
+int evtno = 0;
 int det_flag;
-double islow2, ifast2, tof2;
-double islow3, ifast3, tof3;
+double islow2, ifast2, tof2, timestamp2;
+double islow3, ifast3, tof3, timestamp3;
 double scaler_timestamp, t0s, Qbeam, clic;
 
 int Create_Analyzer_Histograms(Input_Parameters input_params) {
@@ -42,9 +43,16 @@ int Create_Analyzer_Histograms(Input_Parameters input_params) {
         DANCE_Info("Analyzer","Creating Histograms");
 
         artie = new TTree("artie","");
+        artie->Branch("evtno",&evtno,"evtno/I");
         artie->Branch("det_flag",&det_flag,"det_flag/I");
-        artie->Branch("islow2",&islow2,"islow2/D"); artie->Branch("ifast2",&ifast2,"ifast2/D"); artie->Branch("tof2",&tof2,"tof2/D");
-        artie->Branch("islow3",&islow3,"islow3/D"); artie->Branch("ifast3",&ifast3,"ifast3/D"); artie->Branch("tof3",&tof3,"tof3/D");
+        artie->Branch("islow2",&islow2,"islow2/D"); 
+        artie->Branch("ifast2",&ifast2,"ifast2/D"); 
+        artie->Branch("tof2",&tof2,"tof2/D");
+        artie->Branch("timestamp2",&timestamp2,"timestamp2/D");
+        artie->Branch("islow3",&islow3,"islow3/D"); 
+        artie->Branch("timestamp3",&timestamp3,"timestamp3/D");
+        artie->Branch("ifast3",&ifast3,"ifast3/D"); 
+        artie->Branch("tof3",&tof3,"tof3/D");
         artie->Branch("scaler_timestamp",&scaler_timestamp,"scaler_timestamp/D");
         artie->Branch("t0s",&t0s,"t0s/D");
         artie->Branch("Qbeam",&Qbeam,"Qbeam/D");
@@ -52,7 +60,6 @@ int Create_Analyzer_Histograms(Input_Parameters input_params) {
 
         DANCE_Success("Analyzer","Created Histograms");
         return 0;
-
 }
 
 int Write_Analyzer_Histograms(TFile *fout, Input_Parameters input_params) {
@@ -107,6 +114,8 @@ int Analyze_Data(std::vector<DEVT_BANK> eventvector, Input_Parameters input_para
                         det_flag = 2;
                         islow2 = eventvector[0].Islow; ifast2 = eventvector[0].Ifast; tof2 = eventvector[0].TOF;
                         islow3 = -1.; ifast3 = -1.; tof3 = -1;
+                        timestamp2 = eventvector[0].timestamp;
+                        timestamp3 = -1;
                         scaler_timestamp = eventvector[0].scaler_timestamp; t0s = eventvector[0].t0s; Qbeam = eventvector[0].Qbeam; clic = eventvector[0].clic;
                         artie->Fill();
                 } // end Det 2 single-ended event
@@ -115,6 +124,8 @@ int Analyze_Data(std::vector<DEVT_BANK> eventvector, Input_Parameters input_para
                         det_flag = 3;
                         islow3 = eventvector[0].Islow; ifast3 = eventvector[0].Ifast; tof3 = eventvector[0].TOF;
                         islow2 = -1.; ifast2 = -1.; tof2 = -1;
+                        timestamp3 = eventvector[0].timestamp;
+                        timestamp2 = -1;
                         scaler_timestamp = eventvector[0].scaler_timestamp; t0s = eventvector[0].t0s; Qbeam = eventvector[0].Qbeam; clic = eventvector[0].clic;
                         artie->Fill();
                 } // end Det 3 single-ended event
@@ -134,6 +145,8 @@ int Analyze_Data(std::vector<DEVT_BANK> eventvector, Input_Parameters input_para
                 scaler_timestamp = eventvector[0].scaler_timestamp; t0s = eventvector[0].t0s; Qbeam = eventvector[0].Qbeam; clic = eventvector[0].clic;
                 artie->Fill();
         } // end of size = 2 loop
+        
+        evtno++;
 
         return 0;
 }

@@ -9,4 +9,9 @@ tmp
 *.o
 *.cxx
 *.d
+*.pdf
 results
+DANCE_Analysis
+
+!TOF_Corrections.root
+!resolution13a.root
