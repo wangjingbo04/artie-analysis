@@ -140,7 +140,7 @@ void XsecArgon(TFile* f) {
   	double transCoeff = 1.;
   	double xsec = 999.;
   	int larCount = eneLogBin_lar->GetBinContent(i+1);
-    int garCount = eneLogBin_gar->GetBinContent(i+1);   
+    int garCount = eneLogBin_gar->GetBinContent(i+1); 
     double larError = TMath::Sqrt(larCount)/larCount;
     double garError = TMath::Sqrt(garCount)/garCount;
     double transCoeffError = sqrt(pow(larError, 2) + pow(garError, 2)); 
@@ -206,7 +206,7 @@ void PlotArgon(TFile* f) {
 	c[ir]->SetLogy();   
 	henergy_gar->SetTitle("Energy from TOF (log bin)");      
   henergy_gar->SetXTitle("Energy [eV]");
-  henergy_gar->SetYTitle("Count [/keV]");
+  henergy_gar->SetYTitle("Count [/bin]");
   //henergy_gar->GetYaxis()->SetRangeUser(0,henergy_gar->GetMaximum()*1.6);
   henergy_gar->SetLineColor(4);
   henergy_gar->SetMarkerStyle(20);
@@ -214,7 +214,7 @@ void PlotArgon(TFile* f) {
   //henergy_gar->SetMinimum(0);
   henergy_gar->Draw("PE");
   henergy_lar->SetXTitle("Energy [eV]");
-  henergy_lar->SetYTitle("Count [/keV]");
+  henergy_lar->SetYTitle("Count [/bin]");
   henergy_lar->SetLineColor(2);
   henergy_lar->SetMarkerStyle(20);
   henergy_lar->SetMarkerColor(2);
@@ -230,7 +230,7 @@ void PlotArgon(TFile* f) {
 	ir++;
   c[ir] = new TCanvas(Form("c%d", ir), Form("c%d", ir), 20*ir, 20*ir, 800, 600);
   c[ir]->cd();
-  hTrans_vs_tof->SetXTitle("Kinetic Energy (eV)");
+  hTrans_vs_tof->SetXTitle("Time-of-Flight (ns)");
   hTrans_vs_tof->SetYTitle("Transmission coefficient");
   hTrans_vs_tof->SetLineColor(4);
   hTrans_vs_tof->SetMarkerStyle(20);
