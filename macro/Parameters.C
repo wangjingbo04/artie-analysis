@@ -19,13 +19,15 @@ Parameters* Parameters::Instance() {
 } 
 
 void Parameters::Initialize() {
-	fFlightPath = 63.37; // m
-  fTofOffset = 0.2749; //us
+  fFlightPath = 63.36; // m
+  fTofOffset = 0.3198; //us
   fNeutronMass = 939.; // MeV
   fSpeedOfLight = 300.; // m/us
   fColumnDensityAr = 3.4955; // atoms/barn, effective density
   fColumnDensityCarbon = 0.035; // atoms/barn, effective density  
   fColumnDensityAlum =  0.1525;  
+  fColumnDensityAirNitrogen =  0.006;
+  fColumnDensityAirOxygen =  0.0013755;
   fTimeStampOffset = 1.e3; // arbitrary offset between consecutive files
   fTOFCorrFileName = "../TOF_Corrections/TOF_Corrections.root";
   Read_Moderation_Time_Correction();
@@ -48,6 +50,8 @@ Double_t Parameters::GetColumnDensity(TString target) {
   if(target == "Argon") density = Instance()->fColumnDensityAr;	
   else if(target == "Carbon") density = Instance()->fColumnDensityCarbon;	
   else if(target == "Aluminium") density = Instance()->fColumnDensityAlum;
+  else if(target == "AirNitrogen") density  = Instance()->fColumnDensityAirNitrogen;
+  else if(target == "AirOxygen") density  = Instance()->fColumnDensityAirOxygen;
   else cout<<"Target material wasn't used in ARTIE. Available materials: Argon, Carbon, Aluminium"<<endl;
   return density;
 }

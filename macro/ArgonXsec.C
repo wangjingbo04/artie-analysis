@@ -11,39 +11,142 @@
 #include <iostream>
 #include <vector>
 
-void PlotArgon(TFile* f);
-void XsecArgon(TFile* f);
+
+int qbeamtot_lar = 0;
+int qbeamtot_gar = 0;
+bool CorrectAir = true; // "true" if use air data
+
+void MergeFiles();
+void PlotArgon();
+void XsecArgon();
 
 //------------------------------------------------------------------------------
 // Main function
 void ArgonXsec() {
 	// set styles
 	SetArtieStyle();
-	// copy root file
-	//gSystem->Exec("rm output/ArgonXsec.root");
-	gSystem->Exec("cp output/ArgonObject.root output/ArgonXsec.root");
-	// open root File
-	TFile* f = new TFile("output/ArgonXsec.root", "update");
+	
+	// Merge files
+	MergeFiles();
+
 	// Calculate argon cross-section
-	XsecArgon(f);
+	XsecArgon();
+	
 	// Make argon plots
-	PlotArgon(f);
+	PlotArgon();
+	
 	// Close file
-	//f->Close();
+	//f1->Close();
 }
 
-void XsecArgon(TFile* f) {
-  
+void MergeFiles() {
+	
+	// Merge target sample files
+	gSystem->Exec("rm output/sample/*.root");
+	
+	// Liquid argon data set#1
+	for(int runNo=20831; runNo<20855; runNo++) {
+	  TString filename = Form("output/Run_%d_output_L1.root", runNo);	
+	  gSystem->Exec(Form("cp %s output/sample/.", filename.Data()));
+	  TFile f(filename);
+	  if(f.IsZombie()) {
+	  	cout<<"Error: File "<<filename<<" not found!"<<endl;
+      continue;
+    }
+	  qbeamtot_lar += ((TH1I*)f.Get("data_hQbeamTot"))->GetBinContent(1)*1.0/1e3;
+	  cout<<"Run "<<runNo<<", qbeamtot_lar = "<<qbeamtot_lar<<endl;
+	}
+//	// Liquid argon data set#2
+//	for(int runNo=20993; runNo<20998; runNo++) {
+//	  TString filename = Form("output/Run_%d_output_L1.root", runNo);	
+//	  gSystem->Exec(Form("cp %s output/sample/.", filename.Data()));
+//	  TFile f(filename);
+//	  if(f.IsZombie()) {
+//      continue;
+//    }
+//	  qbeamtot_lar += ((TH1I*)f.Get("data_hQbeamTot"))->GetBinContent(1)*1.0/1e3;
+//	  cout<<"Run "<<runNo<<", qbeamtot_lar = "<<qbeamtot_lar<<endl;
+//	}
+	// Add sample files
+	gSystem->Exec("hadd output/sample/sample.root output/sample/*.root");
+	
+	// Merge compensator files
+  gSystem->Exec("rm output/compensator/*.root");
+  // Air data set#1
+	for(int runNo=20868; runNo<20881; runNo++) {
+	  TString filename = Form("output/Run_%d_output_L1.root", runNo);	
+	  gSystem->Exec(Form("cp %s output/compensator/.", filename.Data()));
+	  TFile f(filename, "update");
+	  if(f.IsZombie()) {
+      continue;
+    }
+	  qbeamtot_gar += ((TH1I*)f.Get("data_hQbeamTot"))->GetBinContent(1)*1.0/1e3;
+	  cout<<"Run "<<runNo<<", qbeamtot_gar = "<<qbeamtot_gar<<endl;
+	} 
+//	// Air data set#2
+//	for(int runNo=21101; runNo<21116; runNo++) {
+//	  TString filename = Form("output/Run_%d_output_L1.root", runNo);	
+//	  gSystem->Exec(Form("cp %s output/gar/.", filename.Data()));
+//	  TFile f(filename, "update");
+//	  if(f.IsZombie()) {
+//      continue;
+//    }
+//	  qbeamtot_gar += ((TH1I*)f.Get("data_hQbeamTot"))->GetBinContent(1)*1.0/1e3;
+//	  cout<<"Run "<<runNo<<", qbeamtot_gar = "<<qbeamtot_gar<<endl;
+//	}
+
+//  //Gas argon data set 
+//	gSystem->Exec("rm output/compensator/*.root");
+//	for(int runNo=21081; runNo<21089; runNo++) {
+//	  TString filename = Form("output/Run_%d_output_L1.root", runNo);	
+//	  gSystem->Exec(Form("cp %s output/gar/.", filename.Data()));
+//	  TFile f(filename, "update");
+//	  if(f.IsZombie()) {
+//      continue;
+//    }
+//	  qbeamtot_gar += ((TH1I*)f.Get("data_hQbeamTot"))->GetBinContent(1)*1.0/1e3;
+//	  cout<<"Run "<<runNo<<", qbeamtot_gar = "<<qbeamtot_gar<<endl;
+//	}
+
+	// Add compensator files
+	gSystem->Exec("hadd output/compensator/compensator.root output/compensator/*.root");
+}
+
+void XsecArgon() {
+
   // get effective density of argon
   double n_LAr = Parameters::GetColumnDensity("Argon");
+  double n_AirNitrogen = Parameters::GetColumnDensity("AirNitrogen");
+  double n_AirOxygen = Parameters::GetColumnDensity("AirOxygen");
+  	
+  // get Nitrogen cross-section
+  double x = 0, y = 0;
+	int counter = 0;
+  TGraph *grNitrogen = new TGraph();
+  std::ifstream fNitrogen("xsec/xsec_tot_N.dat", ios::in);
+  while(!fNitrogen.eof() ) {
+    fNitrogen>>x>>y;
+    grNitrogen->SetPoint(counter, x*1e6, y);
+    counter++;   
+  } 
+  // get Oxygen cross-section
+  counter = 0;
+  TGraph *grOxygen = new TGraph();
+  std::ifstream fOxygen("xsec/xsec_tot_O.dat", ios::in);
+  while(!fOxygen.eof() ) {
+    fOxygen>>x>>y;
+    grOxygen->SetPoint(counter, x*1e6, y);
+    counter++;
+  }
   
-  // total beam charge
-  int qbeamtot_lar = ((TH1I*)f->Get("lar_hQbeamTot"))->GetBinContent(1);
-  int qbeamtot_gar = ((TH1I*)f->Get("lar_hQbeamTot"))->GetBinContent(1);
+  // open root files
+	TFile* f1 = new TFile("output/sample/sample.root", "read");
+	TFile* f2 = new TFile("output/compensator/compensator.root", "read");
+	TFile* f3 = new TFile("output/xsection/ArgonXsec.root", "recreate");
   
-  // find TOF histograms from file
-  TH1D *tof_lar = (TH1D*)f->Get("lar_tof_linearbin");
-  TH1D *tof_gar = (TH1D*)f->Get("gar_tof_linearbin");
+  // find TOF histograms from root file
+  TH1D *tof_lar = (TH1D*)f1->Get("data_tof_linearbin");
+  TH1D *tof_gar = (TH1D*)f2->Get("data_tof_linearbin");
   
   // tranmission vs tof (lAr vs gAr, tof linear bin)
 	TH1D* hTrans_vs_tof = (TH1D*)tof_lar->Clone();
@@ -58,23 +161,35 @@ void XsecArgon(TFile* f) {
 	hXsec_vs_tof->SetNameTitle("xsec_vs_tof","Cross-section");
 	hXsec_vs_tof->SetXTitle("TOF [ns]");
 	hXsec_vs_tof->SetYTitle("Cross-section [barn]");
+	
+	double Air_cor = 0;
   
   // loop over TOF bins
-  for(int i=1; i<=hXsec_vs_tof->GetNbinsX(); i++) {
+  for(int i=0; i<=hXsec_vs_tof->GetNbinsX(); i++) {
     double transCoeff = 1.;
-    if(tof_gar->GetBinContent(i)>0.) {
-    	transCoeff = tof_lar->GetBinContent(i)/tof_gar->GetBinContent(i)*(qbeamtot_gar*1.0/qbeamtot_lar);
-      hTrans_vs_tof->SetBinContent(i, transCoeff);
+    double xsec = 999.;
+    int larCount = tof_lar->GetBinContent(i+1);
+    int garCount = tof_gar->GetBinContent(i+1);   
+    double larError = TMath::Sqrt(larCount)/larCount;
+    double garError = TMath::Sqrt(garCount)/garCount;
+    double transCoeffError = sqrt(pow(larError, 2) + pow(garError, 2)); 
+    double xsecError = (1./n_LAr)*transCoeffError;       
+    if(garCount>0.) {
+    	transCoeff = larCount*1.0/garCount*(qbeamtot_gar*1.0/qbeamtot_lar);
+      hTrans_vs_tof->SetBinContent(i+1, transCoeff);
+      hTrans_vs_tof->SetBinError(i+1, transCoeffError);
     }
-    double xs = 999.;
-    if(transCoeff>0.) xs=log(transCoeff)/(-1.*n_LAr);
-    hXsec_vs_tof->SetBinContent(i,xs);
+    if(transCoeff>0.) xsec = -1.0*log(transCoeff)/n_LAr; 
+    if(xsec>999) xsec = 999;
+    hXsec_vs_tof->SetBinContent(i+1,xsec);
+    hXsec_vs_tof->SetBinError(i+1, xsecError);
+    cout<<hXsec_vs_tof->GetBinCenter(i+1)/1000<<", "<<larCount<<", "<<garCount<<", "<<transCoeff<<", "<<xsec<<endl;
   }
-  f->cd(); hTrans_vs_tof->Write();
+  f3->cd(); hTrans_vs_tof->Write(); hXsec_vs_tof->Write();
   
   // find energy histograms from file
-  TH1D *eneLinearBin_lar = (TH1D*)f->Get("lar_energy_linearbin");
-  TH1D *eneLinearBin_gar = (TH1D*)f->Get("gar_energy_linearbin");
+  TH1D *eneLinearBin_lar = (TH1D*)f1->Get("data_energy_linearbin");
+  TH1D *eneLinearBin_gar = (TH1D*)f2->Get("data_energy_linearbin");
   
   // tranmission vs energy (lAr vs gAr, energy linear bin)
 	TH1D* hTrans_vs_e_linearbin = (TH1D*)eneLinearBin_lar->Clone();
@@ -82,10 +197,9 @@ void XsecArgon(TFile* f) {
 	hTrans_vs_e_linearbin->SetNameTitle("Trans_vs_e_linearbin","Transmission(linear bin)");
 	hTrans_vs_e_linearbin->SetXTitle("Energy [eV]");
 	hTrans_vs_e_linearbin->SetYTitle("Transmission");
-	f->cd(); hTrans_vs_e_linearbin->Write();
+	f3->cd(); hTrans_vs_e_linearbin->Write();
 	
-	// argon cross-section vs energy lAr vs gAr, energy linear bin	
-	
+	// argon cross-section vs energy lAr vs gAr, energy linear bin		
 	TH1D* hXsec_vs_e_linearbin = (TH1D*)eneLinearBin_lar->Clone();
 	hXsec_vs_e_linearbin->Reset();
 	hXsec_vs_e_linearbin->SetNameTitle("xsec_vs_e_linearbin","Cross-section (linear bin)");
@@ -94,6 +208,12 @@ void XsecArgon(TFile* f) {
   
   // loop over energy bins
   for(int i=0; i<hXsec_vs_e_linearbin->GetNbinsX(); i++) {
+  	// get correction factor
+  	double energy = hXsec_vs_e_linearbin->GetBinCenter(i+1);
+  	double xsecN = grNitrogen->Eval(energy);
+  	double xsecO = grOxygen->Eval(energy);
+  	if(CorrectAir) Air_cor = (n_AirNitrogen*xsecN) + (n_AirOxygen*xsecO);
+  	// calculate cross-section
   	double transCoeff = 1.;
   	double xsec = 999.;
   	int larCount = eneLinearBin_lar->GetBinContent(i+1);
@@ -107,17 +227,18 @@ void XsecArgon(TFile* f) {
       hTrans_vs_e_linearbin->SetBinContent(i+1, transCoeff);
       hTrans_vs_e_linearbin->SetBinError(i+1, transCoeffError);
     }
-    if(transCoeff>0.) xsec=log(transCoeff)/(-1.*n_LAr); 
+    if(transCoeff>0.) xsec=(Air_cor-log(transCoeff))/n_LAr; 
     hXsec_vs_e_linearbin->SetBinContent(i+1, xsec);
     hXsec_vs_e_linearbin->SetBinError(i+1, xsecError);
   }
-  f->cd(); 
+  
+  f3->cd(); 
   hTrans_vs_e_linearbin->Write();
   hXsec_vs_e_linearbin->Write();
   
   // find energy histograms from file
-  TH1D *eneLogBin_lar = (TH1D*)f->Get("lar_energy_logbin");
-  TH1D *eneLogBin_gar = (TH1D*)f->Get("gar_energy_logbin");
+  TH1D *eneLogBin_lar = (TH1D*)f1->Get("data_energy_logbin");
+  TH1D *eneLogBin_gar = (TH1D*)f2->Get("data_energy_logbin");
   
   // tranmission vs energy (lAr vs gAr, energy log bin)
 	TH1D* hTrans_vs_e_logbin = (TH1D*)eneLogBin_lar->Clone();
@@ -125,7 +246,7 @@ void XsecArgon(TFile* f) {
 	hTrans_vs_e_logbin->SetNameTitle("Trans_vs_e_logbin","Transmission(log bin)");
 	hTrans_vs_e_logbin->SetXTitle("Energy [eV]");
 	hTrans_vs_e_logbin->SetYTitle("Transmission");
-	f->cd(); hTrans_vs_e_logbin->Write();
+	f3->cd(); hTrans_vs_e_logbin->Write();
 	
 	// argon cross-section vs energy lAr vs gAr, energy log bin	
 	
@@ -137,6 +258,12 @@ void XsecArgon(TFile* f) {
   
   // loop over energy bins
   for(int i=0; i<hXsec_vs_e_logbin->GetNbinsX(); i++) {
+  	// get correction factor
+  	double energy = hXsec_vs_e_linearbin->GetBinCenter(i+1);
+  	double xsecN = grNitrogen->Eval(energy);
+  	double xsecO = grOxygen->Eval(energy);
+  	if(CorrectAir) Air_cor = (n_AirNitrogen*xsecN) + (n_AirOxygen*xsecO);
+  	// calculate cross-section
   	double transCoeff = 1.;
   	double xsec = 999.;
   	int larCount = eneLogBin_lar->GetBinContent(i+1);
@@ -150,25 +277,38 @@ void XsecArgon(TFile* f) {
       hTrans_vs_e_logbin->SetBinContent(i+1, transCoeff);
       hTrans_vs_e_logbin->SetBinError(i+1, transCoeffError);
     }
-    if(transCoeff>0.) xsec=log(transCoeff)/(-1.*n_LAr); 
+    if(transCoeff>0.) xsec=(Air_cor-log(transCoeff))/n_LAr;
     hXsec_vs_e_logbin->SetBinContent(i+1, xsec);
     hXsec_vs_e_logbin->SetBinError(i+1, xsecError);
   }
-  f->cd(); 
+  f3->cd(); 
   hTrans_vs_e_logbin->Write();
   hXsec_vs_e_logbin->Write();
-
+  
+  // close files
+  f1->Close();
+  f2->Close();
+  f3->Close();
 }
 
-void PlotArgon(TFile* f) {
+void PlotArgon() {
+	
+	// open root File
+	TFile* f1 = new TFile("output/sample/sample.root", "update");
+	TFile* f2 = new TFile("output/compensator/compensator.root", "update");
+	TFile* f3 = new TFile("output/xsection/ArgonXsec.root", "update");
 	
 	TCanvas *c[20];
   TLegend *l[20];
   int ir= 0;
+  
+  // total beam charge
+  int qbeamtot_lar = ((TH1I*)f1->Get("data_hQbeamTot"))->GetBinContent(1);
+  int qbeamtot_gar = ((TH1I*)f2->Get("data_hQbeamTot"))->GetBinContent(1);
 	
 	// TOF
-  TH1D* htof_lar = (TH1D*)f->Get("lar_tof_linearbin");
-  TH1D* htof_gar = (TH1D*)f->Get("gar_tof_linearbin");
+  TH1D* htof_lar = (TH1D*)f1->Get("data_tof_linearbin");
+  TH1D* htof_gar = (TH1D*)f2->Get("data_tof_linearbin");
   
 	ir++;
   c[ir] = new TCanvas(Form("c%d", ir), Form("c%d", ir), 20*ir, 20*ir, 800, 600);
@@ -194,14 +334,14 @@ void PlotArgon(TFile* f) {
   l[ir]->AddEntry(htof_gar,"GAr-fill","l");
   l[ir]->AddEntry(htof_lar,"LAr-fill","l");
   l[ir]->Draw("same");
-  f->cd(); c[ir]->Write();
+  f3->cd(); c[ir]->Write();
   
-  // Energy
-  TH1D* henergy_lar = (TH1D*)f->Get("lar_energy_logbin");
-  TH1D* henergy_gar = (TH1D*)f->Get("gar_energy_logbin");
+  // argon Energy
+  TH1D* henergy_lar = (TH1D*)f1->Get("data_energy_logbin");
+  TH1D* henergy_gar = (TH1D*)f2->Get("data_energy_logbin");
   ir++;
   c[ir] = new TCanvas(Form("c%d", ir), Form("c%d", ir), 20*ir, 20*ir, 800, 600);
-  c[ir]->cd();	 
+  c[ir]->cd();
   //c[ir]->SetLogx();
 	c[ir]->SetLogy();   
 	henergy_gar->SetTitle("Energy from TOF (log bin)");      
@@ -213,6 +353,7 @@ void PlotArgon(TFile* f) {
   henergy_gar->SetMarkerColor(4);    
   //henergy_gar->SetMinimum(0);
   henergy_gar->Draw("PE");
+  henergy_lar->Scale(1.0*qbeamtot_gar/qbeamtot_lar);
   henergy_lar->SetXTitle("Energy [eV]");
   henergy_lar->SetYTitle("Count [/bin]");
   henergy_lar->SetLineColor(2);
@@ -223,10 +364,10 @@ void PlotArgon(TFile* f) {
   l[ir]->AddEntry(henergy_gar,"GAr-fill","l");
   l[ir]->AddEntry(henergy_lar,"LAr-fill","l");
   l[ir]->Draw("same");
-  f->cd(); c[ir]->Write();
-  
+  f3->cd(); c[ir]->Write();
+ 
   // Transmission vs tof, linear bin
-	TH1D* hTrans_vs_tof = (TH1D*)f->Get("Trans_vs_tof");
+	TH1D* hTrans_vs_tof = (TH1D*)f3->Get("Trans_vs_tof");
 	ir++;
   c[ir] = new TCanvas(Form("c%d", ir), Form("c%d", ir), 20*ir, 20*ir, 800, 600);
   c[ir]->cd();
@@ -236,10 +377,10 @@ void PlotArgon(TFile* f) {
   hTrans_vs_tof->SetMarkerStyle(20);
   hTrans_vs_tof->SetMarkerColor(4);
   hTrans_vs_tof->Draw("hist");
-  f->cd(); c[ir]->Write();
+  f3->cd(); c[ir]->Write();
   
   // Transmission vs energy, linearbin
-	TH1D* hTrans_vs_e_linearbin = (TH1D*)f->Get("Trans_vs_e_linearbin");
+	TH1D* hTrans_vs_e_linearbin = (TH1D*)f3->Get("Trans_vs_e_linearbin");
 	ir++;
   c[ir] = new TCanvas(Form("c%d", ir), Form("c%d", ir), 20*ir, 20*ir, 800, 600);
   c[ir]->cd();
@@ -249,10 +390,10 @@ void PlotArgon(TFile* f) {
   hTrans_vs_e_linearbin->SetMarkerStyle(20);
   hTrans_vs_e_linearbin->SetMarkerColor(4);
   hTrans_vs_e_linearbin->Draw("hist");
-  f->cd(); c[ir]->Write();
+  f3->cd(); c[ir]->Write();
   
 	// Transmission vs energy, logbin
-	TH1D* hTrans_vs_e_logbin = (TH1D*)f->Get("Trans_vs_e_logbin");
+	TH1D* hTrans_vs_e_logbin = (TH1D*)f3->Get("Trans_vs_e_logbin");
 	ir++;
   c[ir] = new TCanvas(Form("c%d", ir), Form("c%d", ir), 20*ir, 20*ir, 800, 600);
   c[ir]->cd();
@@ -262,7 +403,7 @@ void PlotArgon(TFile* f) {
   hTrans_vs_e_logbin->SetMarkerStyle(20);
   hTrans_vs_e_logbin->SetMarkerColor(4);
   hTrans_vs_e_logbin->Draw("hist");
-  f->cd(); c[ir]->Write();
+  f3->cd(); c[ir]->Write();
   
   // ENDF natural argon
   TFile *fENDF = new TFile("xsec/xsec_tot_argon_nat.root");	
@@ -298,13 +439,57 @@ void PlotArgon(TFile* f) {
   grWinters->SetMarkerColor(2);
   grWinters->SetLineWidth(2);
   
+  
+  // Cross-section vs TOF
+  ir++;
+  c[ir] = new TCanvas(Form("c%d", ir), Form("c%d", ir), 20*ir, 20*ir, 800, 600);
+  c[ir]->cd();
+  c[ir]->SetLogy();  
+  TH1D* hxsec_vs_tof = (TH1D*)f3->Get("xsec_vs_tof");	
+  hxsec_vs_tof->SetXTitle("TOF (ns)");
+  hxsec_vs_tof->SetYTitle("#sigma_{tot} (b)");
+  hxsec_vs_tof->SetLineColor(4);
+  hxsec_vs_tof->SetMarkerStyle(20);
+  hxsec_vs_tof->SetMarkerColor(4);  
+  hxsec_vs_tof->Draw("PE");
+  f3->cd(); c[ir]->Write();  
+  
+  // Cross-section vs energy from TOF spectrum
+  ir++;
+  c[ir] = new TCanvas(Form("c%d", ir), Form("c%d", ir), 20*ir, 20*ir, 800, 600);
+  c[ir]->cd();
+  c[ir]->SetLogy();  
+  TGraphErrors *grxsec_vs_e = new TGraphErrors();
+  double flightPath = Parameters::GetFlightPath();
+	double tofoffset = Parameters::GetTofOffset();
+  for(int i=0;i<hxsec_vs_tof->GetNbinsX();i++) {
+  	double e = Parameters::GetEnergyFromTOF(flightPath, hxsec_vs_tof->GetBinCenter(i+1)*1e-3, tofoffset)*1000;
+    grxsec_vs_e->SetPoint(i, e, hxsec_vs_tof->GetBinContent(i+1));	
+    grxsec_vs_e->SetPointError(i, 0, hxsec_vs_tof->GetBinError(i+1));
+  }
+  grxsec_vs_e->GetXaxis()->SetTitle("Kinetic Energy (eV)");
+  grxsec_vs_e->GetYaxis()->SetTitle("#sigma_{tot} (b)");
+  grxsec_vs_e->SetLineColor(4);
+  grxsec_vs_e->SetMarkerColor(4);
+  grENDF_rescale->SetTitle("Cross-section converted from <Xsection:TOF>");
+  grENDF_rescale->DrawClone("al");
+  grWinters->Draw("Psame");
+  grxsec_vs_e->Draw("Psame");
+  l[ir] = new TLegend(0.3,0.7,0.65,0.85);
+  l[ir]->AddEntry(grENDF,"ENDF Ar-nat","l");
+  l[ir]->AddEntry(grWinters,"Winters","l");
+  l[ir]->AddEntry(grxsec_vs_e,"ARTIE","l");
+  l[ir]->Draw("same");
+  f3->cd(); c[ir]->Write();  
+  
+  
   // Cross-section vs energy, linearbin
   ir++;
   c[ir] = new TCanvas(Form("c%d", ir), Form("c%d", ir), 20*ir, 20*ir, 800, 600);
   c[ir]->cd();
   c[ir]->SetLogy();  
   
-	TH1D* hxsec_vs_e_linearbin = (TH1D*)f->Get("xsec_vs_e_linearbin");	
+	TH1D* hxsec_vs_e_linearbin = (TH1D*)f3->Get("xsec_vs_e_linearbin");	
   hxsec_vs_e_linearbin->SetXTitle("Kinetic Energy (eV)");
   hxsec_vs_e_linearbin->SetYTitle("#sigma_{tot} (b)");
   hxsec_vs_e_linearbin->SetLineColor(4);
@@ -317,9 +502,9 @@ void PlotArgon(TFile* f) {
   l[ir] = new TLegend(0.3,0.7,0.65,0.85);
   l[ir]->AddEntry(grENDF,"ENDF Ar-nat","l");
   l[ir]->AddEntry(grWinters,"Winters","l");
-  l[ir]->AddEntry(hxsec_vs_e_linearbin,"LAr (linear bin)","l");
+  l[ir]->AddEntry(hxsec_vs_e_linearbin,"ARTIE (linear bin)","l");
   l[ir]->Draw("same");
-  f->cd(); c[ir]->Write();  
+  f3->cd(); c[ir]->Write();  
   
   
 	// Cross-section vs energy, logbin
@@ -327,7 +512,7 @@ void PlotArgon(TFile* f) {
   c[ir] = new TCanvas(Form("c%d", ir), Form("c%d", ir), 20*ir, 20*ir, 800, 600);
   c[ir]->cd();
   c[ir]->SetLogy();  
-	TH1D* hxsec_vs_e_log = (TH1D*)f->Get("xsec_vs_e_logbin");	
+	TH1D* hxsec_vs_e_log = (TH1D*)f3->Get("xsec_vs_e_logbin");	
   hxsec_vs_e_log->SetXTitle("Kinetic Energy (eV)");
   hxsec_vs_e_log->SetYTitle("#sigma_{tot} (b)");
   hxsec_vs_e_log->SetLineColor(4);
@@ -340,12 +525,9 @@ void PlotArgon(TFile* f) {
   l[ir] = new TLegend(0.3,0.7,0.65,0.85);
   l[ir]->AddEntry(grENDF,"ENDF Ar-nat","l");
   l[ir]->AddEntry(grWinters,"Winters","l");
-  l[ir]->AddEntry(hxsec_vs_e_log,"LAr (log bin)","l");
+  l[ir]->AddEntry(hxsec_vs_e_log,"ARTIE (log bin)","l");
   l[ir]->Draw("same");
   
-  f->cd(); c[ir]->Write();
-  //f->Close();
-  
-  
+  f3->cd(); c[ir]->Write();
   
 }

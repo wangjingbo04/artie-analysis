@@ -61,7 +61,7 @@ public :
    int					events_processed = 0;
    int					events_invalid = 0;
    int					total_qbeam = 0;
-   int					file_index = 0;
+   vector<int>	file_RunNumbers;
 
    ArtieData();
    virtual ~ArtieData();
@@ -71,7 +71,7 @@ public :
    virtual void     Init();
    virtual Bool_t   Notify();
    virtual void     Show(Long64_t entry = -1);
-   virtual void     AddFile(TString file);
+   virtual Bool_t   AddFile(TString file, Int_t runNo);
 };
 
 #endif

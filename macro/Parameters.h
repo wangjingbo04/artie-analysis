@@ -32,6 +32,8 @@ private:
   Double_t fColumnDensityAr; // atoms/barn, effective density  
   Double_t fColumnDensityCarbon;
   Double_t fColumnDensityAlum;
+  Double_t fColumnDensityAirNitrogen; // atoms/barn, effective density  
+  Double_t fColumnDensityAirOxygen; // atoms/barn, effective density  
   Double_t fTimeStampOffset; // arbitrary offset between consecutive files
   TString fTOFCorrFileName;
   TGraph* fTOFCorr;

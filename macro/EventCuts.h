@@ -9,21 +9,24 @@
 #ifndef EventCuts_h
 #define EventCuts_h
 
+#include "Structures.h" 
+
 class EventCuts {
 public :  
   EventCuts();
   static EventCuts* Instance();
   virtual ~EventCuts();
-  bool CutArgon(ArtieData* evt, Int_t file_index);
+  bool CutEvent(ArtieData* evt, Int_t runNo);
+  bool CutScalerTimeStamp(ArtieData* evt, Int_t runNo);
   bool Check_Neutron(ArtieData* evt);
   bool Check_Retrigger(ArtieData* evt);
-  
   
 private:
 	void Initialize();
 	void Finalize();
 	void LoadNeutronGate();
 	void LoadRetriggerGate();
+	void LoadRegionofinterest();
 	void AddCut(bool cut);
 	ArtieData* fEvt = 0;
 	vector<bool> fCuts;
@@ -33,6 +36,7 @@ private:
   TCutG* fRetrigger_Gate;
 	double fx_retriggercut[200];
   double fy_retriggercut[200]; 
+  std::map<int, std::vector<Regionofinterest>> fRoimap;
 };
 
 #endif
@@ -46,5 +50,6 @@ EventCuts::EventCuts() {
 EventCuts::~EventCuts() {
 	Finalize();
 }
+
 
 #endif // #ifdef EventCuts_cxx

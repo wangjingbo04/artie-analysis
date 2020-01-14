@@ -13,16 +13,17 @@
 #include <TStyle.h>
 #include <TCanvas.h>
 
-void ArtieData::AddFile(TString file) {
+Bool_t ArtieData::AddFile(TString file, Int_t runNo) {
 	TFile f(file);
   if(f.IsZombie()) {
   	cout<<"Error: File "<<file<<" not found!"<<endl;
-    return;
+    return 0;
   }
 	fChain->Add(file);
+	file_RunNumbers.push_back(runNo);
 	if(fVerbosity>0) {
     std::cout << " AddFile: " << file << std::endl;  
     std::cout << " Total entries=" << fChain->GetEntries() << std::endl;
   }  
-  return;
+  return 1;
 }

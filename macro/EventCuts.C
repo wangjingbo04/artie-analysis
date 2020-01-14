@@ -22,6 +22,7 @@ EventCuts* EventCuts::Instance()
 void EventCuts::Initialize() {
 	LoadNeutronGate();	
 	//LoadRetriggerGate();
+	LoadRegionofinterest();
 }
 
 void EventCuts::Finalize() {
@@ -38,14 +39,13 @@ void EventCuts::AddCut(bool cut) {
 }
 
 // This function applies all the cuts and return "false" or "true"
-// file_index is passed to this function to do file-specific cuts, currently not used. 
-bool EventCuts::CutArgon(ArtieData* evt, int file_index) {
+bool EventCuts::CutEvent(ArtieData* evt, Int_t runNo) {
 	// clean cuts
 	Instance()->fCuts.clear();
 	
   bool c1 = (evt->det_flag == 23); Instance()->AddCut(c1); // select coincidence events (if a simple cut)
-  bool c2 = (evt->islow2>10000 && evt->islow2<42000 && evt->ifast2>7000 && evt->ifast2<26000); Instance()->AddCut(c2); // charge cut
-  bool c3 = (evt->islow3>10000 && evt->islow3<42000 && evt->ifast3>7000 && evt->ifast3<26000); Instance()->AddCut(c3); // charge cut  
+  //bool c2 = (evt->islow2>10000 && evt->islow2<42000 && evt->ifast2>7000 && evt->ifast2<26000); Instance()->AddCut(c2); // charge cut
+  //bool c3 = (evt->islow3>10000 && evt->islow3<42000 && evt->ifast3>7000 && evt->ifast3<26000); Instance()->AddCut(c3); // charge cut  
   bool c4 = Check_Neutron(evt); Instance()->AddCut(c4); // select neutrons (if need a function)
   //bool c5 = Check_Retrigger(evt); Instance()->AddCut(c5); // select normal triggers
   
@@ -86,6 +86,27 @@ bool EventCuts::Check_Retrigger(ArtieData* evt) {
   if(ratio2<0.3) IsNormalTrigger2 = 0;
   if(ratio3<0.3) IsNormalTrigger3 = 0;
 	return IsNormalTrigger2&&IsNormalTrigger3;
+}
+
+bool EventCuts::CutScalerTimeStamp(ArtieData* evt, Int_t runNo) {
+	if(fRoimap.empty()) {
+	  cout<<"Scaler time stamp cut not loaded"<<endl;
+	  return 1;
+	}
+	std::map<int, std::vector<Regionofinterest>>::iterator iter;
+	iter = fRoimap.find(runNo);
+	if (iter == fRoimap.end()) {
+    cout << "not find the cut for Run "<< runNo << endl;
+    return 1;	
+  }
+	int nCuts = fRoimap[runNo].size();
+	bool okay = 0;
+	for(int i=0;i<nCuts;i++) {
+	  //cout<<runNo<<", "<<fRoimap[runNo].at(i).low<<", "<<fRoimap[runNo].at(i).high<<", "<<evt->scaler_timestamp<<endl;	
+	  bool cut = (evt->scaler_timestamp>fRoimap[runNo].at(i).low) && (evt->scaler_timestamp<fRoimap[runNo].at(i).high);
+	  okay = okay || cut;
+	}
+  return okay;
 }
 
 void EventCuts::LoadNeutronGate() {
@@ -131,3 +152,52 @@ void EventCuts::LoadRetriggerGate() {
 }
 
 // Create new functions like CutArgon() to define more cut combos
+
+// Load hand-selected region of interests
+void EventCuts::LoadRegionofinterest() {
+	cout<<"Loading hand-selected region of interests"<<endl;
+	// open file
+	TString filename = "../Gates/Scaler.dat";
+  ifstream scalercutin(filename);
+  int runNo = 0, runNo_last = 0;
+  double low, high, value;
+  struct std::vector<Regionofinterest> rois;
+  if(scalercutin.is_open()) {
+    while(!scalercutin.eof()){
+      scalercutin  >> runNo >> low >> high >> value;
+      struct Regionofinterest roi = {.low=low,.high=high, .value = value};  
+      if(runNo_last == 0) {
+      	runNo_last = runNo;
+      }
+      if(runNo == runNo_last) {
+        rois.push_back(roi);	
+      }
+      else {
+        fRoimap[runNo_last] = rois;	
+//        for(int i=0;i<rois.size();i++) {
+//        	cout<<runNo_last<<", "<<rois.at(i).low<<", "<<rois.at(i).high<<endl;
+//        }
+        fRoimap[runNo_last] = rois;
+        rois.clear();
+        rois.push_back(roi);
+        runNo_last = runNo;
+      }
+      if(scalercutin.eof()) {
+        break;
+      }
+    }
+    scalercutin.close();
+  }
+  else {
+    cout<<"Failed to Load Neutron PI Cut " << filename <<endl;;
+  }
+	cout<<"Region of interests loaded"<<endl;
+	
+//  Debug	
+//	int runNo2 = 20852;
+//	int nCuts = fRoimap[runNo2].size();
+//	cout<<"nCuts = "<<nCuts<<endl;
+//	for(int i=0;i<nCuts;i++) {
+//	  cout<<runNo2<<", "<<fRoimap[runNo2].at(i).low<<", "<<fRoimap[runNo2].at(i).high<<endl;	
+//	}
+}

@@ -63,7 +63,7 @@ void Analyzer::Execute() {
 	// Get Parameters
 	double flightPath = Parameters::GetFlightPath();
 	double tofoffset = Parameters::GetTofOffset();
-  
+		
   // examples about how to retrieve information from the tree
   if (fEvt->fChain == 0) return;  
   Long64_t nentries = fEvt->fChain->GetEntriesFast();
@@ -74,6 +74,8 @@ void Analyzer::Execute() {
   Double_t last_det3_timestamp = 0., last_det3_islow = 0.;
   Long64_t nbytes = 0, nb = 0;
   Int_t fileId = 0; // sequential file ID in TChain. We need a table to relate fileId and the actual file number
+  Int_t fileIndex = 0;
+  Int_t runNo = 0;
   
   // Loop over entries
   for (Long64_t jentry=0; jentry<nentries;jentry++) {
@@ -83,30 +85,18 @@ void Analyzer::Execute() {
      
      nb = fEvt->fChain->GetEntry(jentry); 
      nbytes += nb;
-     
      // check if it's the first event of a file
      if (ientry == 0) {
-     	 cout<<"============ Start processing a new file ==========="<<endl;
-     	 fEvt->file_index ++;
+     	 cout<<"Processing the first event of a new file in a chain"<<endl;
+     	 runNo = fEvt->file_RunNumbers.at(fileIndex);
      	 last_scaler_timestamp = 0.;
      	 last_det2_timestamp = 0.;
      	 last_det3_timestamp = 0.;
      	 last_det2_islow = fEvt->islow2;    	 
      	 last_det3_islow = fEvt->islow3;
+     	 fileIndex++;
      }
      
-     // fill scaler histograms
-     fhScaler->Fill(fEvt->scaler_timestamp);
-     if(fEvt->scaler_timestamp > last_scaler_timestamp) {
-       Int_t bin = fhScaler->FindBin(fEvt->scaler_timestamp);
-       if (bin == fhScaler->GetNbinsX()) continue;
-       fht0s->SetBinContent(bin-1, fEvt->t0s); t0s_tot += fEvt->t0s;
-       fhQbeam->SetBinContent(bin-1, fEvt->Qbeam); 
-       Qbeam_tot += fEvt->Qbeam;
-       fhClic->SetBinContent(bin-1, fEvt->clic); 
-       clic_tot += fEvt->clic;
-       last_scaler_timestamp = fEvt->scaler_timestamp;
-     }       
 //     // fill retrigger-check histograms
 //     if(fEvt->det_flag == 2 || fEvt->det_flag == 23) {
 //       fEvt->last_timestamp[0] = last_det2_timestamp; // save PMT2's last timestamp to data class
@@ -115,7 +105,7 @@ void Analyzer::Execute() {
 //       //cout<<"t, last_t = "<<fEvt->timestamp2<<", "<<last_det2_timestamp<<endl;   
 //       fhIfast_vs_Islow->Fill(fEvt->islow2, fEvt->ifast2);
 //       last_det2_timestamp = fEvt->timestamp2;
-//       last_det2_islow = fEvt->islow2;      
+//       last_det2_islow = fEvt->islow2;
 //     }
 //     if(fEvt->det_flag == 3 || fEvt->det_flag == 23) {
 //       fEvt->last_timestamp[1] = last_det3_timestamp; // save PMT3's last timestamp to data class
@@ -125,8 +115,24 @@ void Analyzer::Execute() {
 //       last_det3_timestamp = fEvt->timestamp3;
 //       last_det3_islow = fEvt->islow3; 
 //     }
+
+     if(!EventCuts::Instance()->CutScalerTimeStamp(fEvt, runNo)) continue; // scaler timestamp cut
+     
+     // fill scaler histograms after cut
+     fhScaler->Fill(fEvt->scaler_timestamp);
+     if(fEvt->scaler_timestamp > last_scaler_timestamp) {
+       Int_t bin = fhScaler->FindBin(fEvt->scaler_timestamp);
+       if (bin == fhScaler->GetNbinsX()) continue;
+       fht0s->SetBinContent(bin-1, fEvt->t0s); t0s_tot += fEvt->t0s;
+       fhQbeam->SetBinContent(bin-1, fEvt->Qbeam);
+       Qbeam_tot += fEvt->Qbeam;
+       fhClic->SetBinContent(bin-1, fEvt->clic);
+       clic_tot += fEvt->clic;
+       last_scaler_timestamp = fEvt->scaler_timestamp;
+     }
+     
      // apply event cut
-     if(!EventCuts::Instance()->CutArgon(fEvt, fEvt->file_index)) continue;
+     if(!EventCuts::Instance()->CutEvent(fEvt, runNo)) continue;
      
      // fill TOF and energy histograms	   
      double tof_raw = (fEvt->tof2 + fEvt->tof3)/2;
