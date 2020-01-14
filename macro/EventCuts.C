@@ -74,7 +74,7 @@ bool EventCuts::Check_Retrigger(ArtieData* evt) {
 	bool IsNormalTrigger2 = 1;
 	bool IsNormalTrigger3 = 1;
 	double dt2 = evt->timestamp2 - evt->last_timestamp[0];
-	double dt3 = evt->timestamp2 - evt->last_timestamp[1];
+	double dt3 = evt->timestamp3 - evt->last_timestamp[1];
 	double ratio2 = evt->islow2/evt->last_islow[0];
 	double ratio3 = evt->islow3/evt->last_islow[1];
 //  if(!fRetrigger_Gate->IsInside(dt2, ratio2)) {
