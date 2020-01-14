@@ -19,8 +19,8 @@ Parameters* Parameters::Instance() {
 } 
 
 void Parameters::Initialize() {
-  fFlightPath = 63.36; // m
-  fTofOffset = 0.3198; //us
+  fFlightPath = 63.87; // m
+  fTofOffset = 0.419; //us
   fNeutronMass = 939.; // MeV
   fSpeedOfLight = 300.; // m/us
   fColumnDensityAr = 3.4955; // atoms/barn, effective density
