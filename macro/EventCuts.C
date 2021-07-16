@@ -43,12 +43,12 @@ bool EventCuts::CutEvent(ArtieData* evt, Int_t runNo) {
 	// clean cuts
 	Instance()->fCuts.clear();
 	
-  bool c1 = (evt->det_flag == 23); Instance()->AddCut(c1); // select coincidence events (if a simple cut)
-  //bool c2 = (evt->islow2>10000 && evt->islow2<42000 && evt->ifast2>7000 && evt->ifast2<26000); Instance()->AddCut(c2); // charge cut
-  //bool c3 = (evt->islow3>10000 && evt->islow3<42000 && evt->ifast3>7000 && evt->ifast3<26000); Instance()->AddCut(c3); // charge cut  
-  bool c4 = Check_Neutron(evt); Instance()->AddCut(c4); // select neutrons (if need a function)
-  //bool c5 = Check_Retrigger(evt); Instance()->AddCut(c5); // select normal triggers
-  
+  bool c1 = CutScalerTimeStamp(evt, runNo); Instance()->AddCut(c1); // misalignment cut (Junying)
+  bool c2 = (evt->Qbeam>26000); Instance()->AddCut(c2); // qbeam cut (Tyler)
+  bool c3 = (evt->det_flag == 23); Instance()->AddCut(c3); // coincidence cut  
+  //bool c3 = Check_Neutron(evt); Instance()->AddCut(c3); // neutron pulse shape cut (Jingbo)
+  bool c4 = Check_Retrigger(evt); Instance()->AddCut(c4); // retrigger cut (Jingbo, Tyler)
+   
   // apply all cuts
   bool allcuts = 1;
   for(int i=0; i<Instance()->fCuts.size(); i++) {
@@ -83,8 +83,8 @@ bool EventCuts::Check_Retrigger(ArtieData* evt) {
 //	if(!fRetrigger_Gate->IsInside(dt3, ratio3)) {
 //		IsNormalTrigger3 = 0;
 //	}
-  if(ratio2<0.3) IsNormalTrigger2 = 0;
-  if(ratio3<0.3) IsNormalTrigger3 = 0;
+  if(ratio2<0.2) IsNormalTrigger2 = 0;
+  if(ratio3<0.2) IsNormalTrigger3 = 0;
 	return IsNormalTrigger2&&IsNormalTrigger3;
 }
 
@@ -103,7 +103,7 @@ bool EventCuts::CutScalerTimeStamp(ArtieData* evt, Int_t runNo) {
 	bool okay = 0;
 	for(int i=0;i<nCuts;i++) {
 	  //cout<<runNo<<", "<<fRoimap[runNo].at(i).low<<", "<<fRoimap[runNo].at(i).high<<", "<<evt->scaler_timestamp<<endl;	
-	  bool cut = (evt->scaler_timestamp>fRoimap[runNo].at(i).low) && (evt->scaler_timestamp<fRoimap[runNo].at(i).high);
+	  bool cut = (evt->scaler_timestamp>60 && evt->scaler_timestamp>fRoimap[runNo].at(i).low) && (evt->scaler_timestamp<fRoimap[runNo].at(i).high);
 	  okay = okay || cut;
 	}
   return okay;
@@ -157,7 +157,8 @@ void EventCuts::LoadRetriggerGate() {
 void EventCuts::LoadRegionofinterest() {
 	cout<<"Loading hand-selected region of interests"<<endl;
 	// open file
-	TString filename = "../Gates/Scaler.dat";
+	//TString filename = "../Gates/ScalerCut_v1.dat";
+	TString filename = "../Gates/ScalerCut_v2.dat";
   ifstream scalercutin(filename);
   int runNo = 0, runNo_last = 0;
   double low, high, value;

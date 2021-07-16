@@ -27,12 +27,13 @@ void Loop(int runNo,  TString runType) {
 	ArtieData* data = new ArtieData(); 
 	
 	// Add file
+	//TString filename = Form("../stage0_root/S0Run_%d_100ns_CW_0ns_CBT_0ns_DEBT.root", runNo);	
 	TString filename = Form("../stage0_root/S0Run_%d_100ns_CW_0ns_CBT_0ns_DEBT.root", runNo);	
 	Bool_t status = data->AddFile(filename, runNo);
 	if(!status) return;
 	
 	// Object manager
-	ObjectManager::Instance()->Initialize(Form("output/Run_%d_output_L1.root", runNo), "recreate");
+	ObjectManager::Instance()->Initialize(Form("../stage1_processed/Run_%d_output_L1.root", runNo), "recreate");
 	
 	// Load data to analyzer
 	Analyzer *Ana = new Analyzer(data, runType); // launch analyzer
@@ -43,8 +44,8 @@ void Loop(int runNo,  TString runType) {
   ObjectManager::Instance()->Finalize(); // write objects and close file
   	
   // run summary
-  cout<<"============== Run summary =============="<<endl;
-  cout<<"Processed "<<data->file_RunNumbers.size()<<" files"<<endl;
+  //cout<<"============== Run summary =============="<<endl;
+  //cout<<"Processed "<<data->file_RunNumbers.size()<<" files"<<endl;
   cout<<"Total qbeam = "<<data->total_qbeam<<endl;
 }
 

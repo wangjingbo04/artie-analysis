@@ -7,11 +7,12 @@ tmp
 *.bin
 *diagnostics_run*.txt
 *.o
-*.cxx
 *.d
-*.pdf
 results
 DANCE_Analysis
 
-!TOF_Corrections.root
 !resolution13a.root
+!bkg_arboil.root
+!bkg_lar.root
+!ARTIE_Background_LAr.root
+!ARTIE_Background_GAr.root

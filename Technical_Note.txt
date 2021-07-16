@@ -1,0 +1,84 @@
+###################################################################
+################## Step-by-step ARTIE Analysis ####################
+################## Jingbo Wang                 ####################
+################## jingbo.wang@sdsmt.edu       ####################
+################## Feburary 8, 2021            ####################
+###################################################################
+
+################## Data Files Used for This Analysis ##############
+
+Liquid argon data: Run20852-20854, Run20993-20997
+Gaseous argon data: Run21014-21022, Run21081-21089
+
+################## Unpack data ####################################
+
+1. Download the analysis package: 
+>: git clone http://gitdark.physics.ucdavis.edu/artie/artie.git
+
+2. Build
+>: make
+
+3. Run unpacker:
+# The basic command to unpack a raw data file is: 
+>: ./DANCE_Analysis $PATHTODATA $RUNNUMBER stage0_caen2018.cfg 
+
+# The script to run batch unpaker is: 
+>: ./RunUnpacker.sh #range of run number can be set within the script
+
+# The unpacked data files are saved in directory "stage0_root"
+
+################## Energy scale calibration #######################
+# Energy scale calibration is applied once before running the data 
+# analysis. 
+1. Go to the directory TOF_Corrections
+
+2. Run the macro GetMeasuredTOF.C to search for resonance peaks or dips from the uppaced data file (stored in ../stage0_root)
+>: root GetMeasuredTOF.C
+The automatically detected peaks and dips will be printed on the terminal. One has to carefully compare the TOF with the expected TOF calculated by the resonance energies. 
+
+3. Save the resonance energies for argon, aluminium, cadmium. Pass the energies to the energy calibration macro in the next step.
+
+4. Run the macro Calibration.C to do the iterations. 
+>: root Calibration.C
+The fitted length and time offest will be shown in the plot and the terminal
+
+(1) First, we set the initial flight path 64 m and run the moderator simualtion once. The median of the MRF will be added to the real TOF, resulting in the measured TOF. A TGraph object gARTIE will be created to describe the correlation between real TOF and measured TOF. 
+
+(2) The measured resonance TOFs from Step 3 are coverted to the real TOFs using gARTIE. 
+
+(3) The correlation "TOF_real VS Energy_resonance" is plotted and fitted with the theoritical equation, allowing the Flight path and the time offest to change. 
+
+(4) The fitted flight path is given to sub-Step (1) and the procedures are repated until the input and the fitted flight paths are the same. 
+
+
+################## Stage1 analysis #############################
+# This stage of analysis loops over all the events and apply various cuts. 
+# Need to provide more details
+
+Go the the directory "macro"
+>: ./runAnalysis.sh
+
+This script read the unpacked file in ../stage0_root and loop over all the events. The output histograms are saved in ../stage1_processed
+	
+
+################## Stage2 analysis ##############################
+# This stage makes analysis on the total cross-section and makes blessed plots. 
+
+Go the the directory "macro"
+
+>: root ArgonXsec.C
+
+The output results are saved in the directory ../stage1_result
+
+################## Background subtraction ######################
+
+################## Error propagation ######################
+
+################## Cross section Smearing ######################
+
+################## To be continued ##############################
+			
+
+
+
+

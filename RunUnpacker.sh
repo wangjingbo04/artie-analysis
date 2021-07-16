@@ -4,7 +4,7 @@
 PATHTODATA=../artiedata/
 PATHTOBIN=stage0_bin
 
-for i in `seq 20829 21051`;
+for i in `seq 21068 21079`;
 
 do
     echo Processing Run: $i;

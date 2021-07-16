@@ -43,7 +43,7 @@ TStyle* ArtieStyle()
   artieStyle->SetStatColor(10);
 
   // set canvas options 
-  artieStyle->SetCanvasDefW(600);
+  artieStyle->SetCanvasDefW(800);
   artieStyle->SetCanvasDefH(500); 
   artieStyle->SetCanvasColor(0); // canvas...
   artieStyle->SetCanvasBorderMode(0);
@@ -68,6 +68,8 @@ TStyle* ArtieStyle()
 
   // No border on legends
   artieStyle->SetLegendBorderSize(0);
+  artieStyle->SetLegendFillColor(0);
+  artieStyle->SetLegendTextSize(0.04);
 
   // Disabled for violating ARTIE style guidelines
   // Scientific notation on axes

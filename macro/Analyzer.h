@@ -18,7 +18,7 @@ public :
   virtual void Finalize(); 
   
 private:         
-  ArtieData *fEvt;
+  ArtieData *fData;
   TString fRuntype;
   
   //histograms
@@ -29,7 +29,12 @@ private:
   TH1D* fhScaler;
   TH1D* fht0s;
   TH1D* fhQbeam; 
-  TH1D* fhClic;  
+  TH1D* fhClic;
+  
+  TH1D* fhScaler_raw;
+  TH1D* fht0s_raw;
+  TH1D* fhQbeam_raw; 
+  TH1D* fhClic_raw;  
   
   TH2D* fhRetrigger;
   TH2D* fhIfast_vs_Islow;
@@ -44,7 +49,7 @@ private:
 
 Analyzer::Analyzer(ArtieData* data, TString runtype) {
   //fObjManager = obj;
-  fEvt = data;
+  fData = data;
   fRuntype = runtype;
   Initialize();
 }
