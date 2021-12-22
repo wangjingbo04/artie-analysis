@@ -36,8 +36,8 @@ public :
   static std::vector<int> GetAlumGArRuns();
   static std::vector<int> GetCarbonRuns();
   static std::vector<int> GetCarbonGArRuns();
-  static Double_t GetSystematicError_High();
-  static Double_t GetSystematicError_Low();
+  static Double_t GetSystematicError_plus();
+  static Double_t GetSystematicError_minus();
   static void PrintParameters();  
 
 private:
@@ -83,8 +83,8 @@ private:
   std::vector<int> fAlumGArRunNos; // gaseous runs used for aluminium analysis
   std::vector<int> fCarbonRunNos; 
   std::vector<int> fCarbonGArRunNos; 
-  Double_t fSystematicError_high;
-  Double_t fSystematicError_low;
+  Double_t fSystematicError_plus;
+  Double_t fSystematicError_minus;
 };
 
 #endif

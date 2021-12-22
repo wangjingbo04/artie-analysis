@@ -13,6 +13,7 @@
 
 // Parameters
 
+double eps = 1.e-100;
 double n_LAr; // effective liquid argon density
 double tofoffset = 0;
 double flightPath = 0;
@@ -76,6 +77,8 @@ TH1D* hTrans_vs_tof = 0; // with background
 TH1D* hTrans_vs_tof_no_bkg = 0; // without background
 TH1D* hTrans_vs_tof_no_bkg_bound1 = 0; // without background
 TH1D* hTrans_vs_tof_no_bkg_bound2 = 0; // without background
+TGraphAsymmErrors* grTrans_vs_energy_no_bkg = 0;
+TGraphAsymmErrors *grTrans_vs_energy_from_tof_no_bkg_total_error = 0;
 
 // Transmission from Winters', ENDF, ENDF_conv
 TH1D* hTrans_vs_tof_Winters = 0; 
@@ -123,14 +126,21 @@ void LoadParameters();
 void GetBackgrounds();
 void Analyze();
 void Draw(); 
-std::vector<double> GetStatisticalErrors(double larCount, double larBkg, double larBkg_high, double larBkg_low,
-	                                 double garCount, double garBkg, double garBkg_high, double garBkg_low,
+double GetXsectionStatisticalErrors(double larCount, double larBkg, 
+	                                 double garCount, double garBkg, 
                                    double larQbeam, double garQbeam);
-std::vector<double> GetTotalErrors(double larCount, double larBkg, double larBkg_high, double larBkg_low,
+std::vector<double> GetXsectionSystematicErrors(double larCount, double larBkg, double larBkg_high, double larBkg_low,
 	                                 double garCount, double garBkg, double garBkg_high, double garBkg_low,
                                    double larQbeam, double garQbeam, 
-                                   double xsec, double xsec_low, double xsec_high);
-
+                                   double xsec, double xsec_low, double xsec_high, TString option);
+std::vector<double> GetXsectionTotalErrors(double larCount, double larBkg, double larBkg_high, double larBkg_low,
+	                                 double garCount, double garBkg, double garBkg_high, double garBkg_low,
+                                   double larQbeam, double garQbeam, 
+                                   double xsec, double xsec_low, double xsec_high, TString option);
+std::vector<double> GetTransmissionTotalErrors(double larCount, double larBkg, double larBkg_high, double larBkg_low,
+	                                 double garCount, double garBkg, double garBkg_high, double garBkg_low,
+                                   double larQbeam, double garQbeam, 
+                                   double xsec, double xsec_low, double xsec_high, TString option);
 //------------------------------------------------------------------------------
 // Main function
 void ArgonXsec() {
@@ -496,15 +506,18 @@ void LoadParameters() {
 	
 void Analyze() {
 	double tof, energy, binwidth, binLow, binHigh;
-	double energyError_low, energyError_high;
+	double energyError_minus, energyError_plus;
 	double larCount, garCount, larError, garError;
 	double larCount_no_bkg, larCount_no_bkg_Error, garCount_no_bkg, garCount_no_bkg_Error;
 	double larCount_no_bkg_bound1, larCount_no_bkg_bound2;
 	double garCount_no_bkg_bound1, garCount_no_bkg_bound2;
-	double transCoeff, transCoeffError, transCoeff_high, transCoeff_low;
+	double transCoeff, transCoeff_bound1, transCoeff_bound2;
+	double transCoeffError, transCoeff_high, transCoeff_low;
 	double larbkgCount, larbkgCount_high, larbkgCount_low, garbkgCount, garbkgCount_high, garbkgCount_low;
-	double larbkgCountError_high, larbkgCountError_low, garbkgCountError_high, garbkgCountError_low;
-  double xsec, xsec_low, xsec_high, xsec_bound1, xsec_bound2, xsec_endf, xsec_endf_conv, xsecStatError, xsecError_high, xsecError_low, xsecSysError_high, xsecSysError_low;
+	double larbkgCountError_plus, larbkgCountError_minus, garbkgCountError_plus, garbkgCountError_minus;
+  double xsec, xsec_low, xsec_high, xsec_bound1, xsec_bound2, xsec_endf, xsec_endf_conv;
+  double xsecStatError, xsecError_plus, xsecError_minus;
+  double transError_plus, transError_minus;
   
   // Number of events in ROI (30 keV to 70 keV)
   double tof_low = Parameters::GetTOFFromEnergy(flightPath, 70.0, tofoffset);
@@ -528,7 +541,7 @@ void Analyze() {
     garCount = hTof_GAr->GetBinContent(i+1);   
     larError = TMath::Sqrt(larCount)/larCount;
     garError = TMath::Sqrt(garCount)/garCount;
-    transCoeffError = sqrt(pow(larError, 2) + pow(garError, 2)); 
+    transCoeffError = sqrt(pow(larError, 2) + pow(garError, 2)); // statistical error only
     xsecStatError = (1./n_LAr)*transCoeffError;     
     if(garCount>0.) {
     	transCoeff = larCount*1.0/garCount*(qbeamtot_gar*1.0/qbeamtot_lar);
@@ -548,56 +561,22 @@ void Analyze() {
     
   }
   fOutput->cd(); hTrans_vs_tof->Write(); grXsec_vs_tof->Write();
-  
-//  // loop over linear TOF bins (aftersimple backkground subtraction)
-//  for(int i=0; i<=hTof_LAr->GetNbinsX(); i++) {
-//  	tof = hTof_LAr->GetBinCenter(i+1);
-//    transCoeff = 1.;
-//    xsec = 9999;
-//    larError = 0, garError = 0, xsecStatError = 0;
-//    larbkgCount = 0;
-//    garbkgCount = grgarbkgCount_tof->Eval(tof)/1.18e9*qbeamtot_gar*1e3; 
-//    larCount = hTof_LAr->GetBinContent(i+1);
-//    garCount = hTof_GAr->GetBinContent(i+1) -  garbkgCount; 
-//    
-//    larError = TMath::Sqrt(larCount)/larCount;
-//    garError = TMath::Sqrt(garCount)/garCount;
-//    transCoeffError = sqrt(pow(larError, 2) + pow(garError, 2)); 
-//    xsecStatError = (1./n_LAr)*transCoeffError;
-//    
-//    if(garCount>0.) {
-//    	transCoeff = larCount*1.0/garCount*(qbeamtot_gar*1.0/qbeamtot_lar);
-//      hTrans_vs_tof_no_bkg->SetBinContent(i+1, transCoeff);
-//      hTrans_vs_tof_no_bkg->SetBinError(i+1, transCoeffError);
-//    }
-//    if(transCoeff>0.02) {
-//      xsec = -1.0*log(transCoeff)/n_LAr; 
-//    }
-//    else xsec = 9999;
-//    
-//    if(tof<1e7 && xsec>0 && xsec!=9999) {
-//    	xsecError_high = sqrt(pow(xsecStatError, 2) + pow(xsec*0.01, 2) + pow(xsec*0.012, 2) + pow(xsec*0.009, 2) + pow(xsec*0.004, 2));
-//      xsecError_low = sqrt(pow(xsecStatError, 2) + pow(xsec*0.01, 2) + pow(xsec*0.012, 2) + pow(xsec*0.009, 2) + pow(xsec*0.004, 2) + pow(xsec*0.038, 2));
-//    	grXsec_vs_tof_no_bkg->SetPoint(i, tof, xsec);
-//    	grXsec_vs_tof_no_bkg->SetPointError(i, 0, 0, xsecError_high, xsecError_low);
-//    }	
-//    
-//    hXsec_vs_tof_no_bkg->SetBinContent(i+1,xsec);
-//    hXsec_vs_tof_no_bkg->SetBinError(i+1, xsecStatError);
-//  }
-//  fOutput->cd(); hTrans_vs_tof_no_bkg->Write(); grXsec_vs_tof_no_bkg->Write();
 
-
-    // loop over linear TOF bins (after backkground subtraction)
+  // loop over linear TOF bins (after backkground subtraction)
     
   std::vector<double> vec_tof;
   std::vector<double> vec_xsec_tof;    
   std::vector<double> vec_energy;
-  std::vector<double> vec_energy_error_high;
-  std::vector<double> vec_energy_error_low;
+  std::vector<double> vec_energy_Error_plus;
+  std::vector<double> vec_energy_Error_minus;
   std::vector<double> vec_xsec_tof_stat_error;
-  std::vector<double> vec_xsec_tof_total_error_low;
-  std::vector<double> vec_xsec_tof_total_error_high;
+  std::vector<double> vec_xsec_tof_total_Error_minus;
+  std::vector<double> vec_xsec_tof_total_Error_plus;
+  
+  std::vector<double> vec_trans_tof; 
+  std::vector<double> vec_trans_tof_total_Error_minus;
+  std::vector<double> vec_trans_tof_total_Error_plus;
+  	
   for(int i=0; i<=hTof_LAr_no_bkg->GetNbinsX(); i++) {
   	binwidth = hTof_LAr_no_bkg->GetBinWidth(i+1);
     binLow =  hTof_LAr_no_bkg->GetBinLowEdge(i+1);
@@ -619,8 +598,6 @@ void Analyze() {
     garError = TMath::Sqrt(garCount)/garCount;
     transCoeffError = sqrt(pow(larError, 2) + pow(garError, 2)); 
     xsecStatError = (1./n_LAr)*transCoeffError;
-    
-    
   	
   	larbkgCount = grlarbkgCount_tof->Eval(tof) * (qbeamtot_lar) / 200 * binwidth; // Luca's TGraphs bkg is in unit of counts/200ns
   	larbkgCount_low = grlarbkgCount_tof_low->Eval(tof) * (qbeamtot_lar) / 200 * binwidth; // Luca's TGraphs bkg is in unit of counts/200ns;
@@ -629,9 +606,19 @@ void Analyze() {
   	garbkgCount_low = grgarbkgCount_tof_low->Eval(tof) * (qbeamtot_gar) / 200 * binwidth; // Luca's TGraphs bkg is in unit of counts/200ns;
   	garbkgCount_high = grgarbkgCount_tof_high->Eval(tof) * (qbeamtot_gar) / 200 * binwidth; // Luca's TGraphs bkg is in unit of counts/200ns;
   	
-  	if(garbkgCount<0) garbkgCount = 0; 
-  	larCount_no_bkg = TMath::Max(0., larCount - larbkgCount);	
-  	garCount_no_bkg = TMath::Max(0., garCount - garbkgCount);		
+  	// background must be greater than 0
+  	if(larbkgCount<0) larbkgCount = 0.; 
+  	if(garbkgCount<0) garbkgCount = 0.; 
+  	if(larbkgCount_low<0) larbkgCount_low = 0.; 
+  	if(garbkgCount_low<0) garbkgCount_low = 0.; 
+  	if(larbkgCount_high<0) larbkgCount_high = 0.; 
+  	if(garbkgCount_high<0) garbkgCount_high = 0.; 
+  		
+  	// nominal cross section
+  	if(larCount < larbkgCount) larbkgCount = larCount-eps;
+  	if(garCount < garbkgCount) garbkgCount = garCount-eps;
+  	larCount_no_bkg = larCount - larbkgCount;	
+  	garCount_no_bkg = garCount - garbkgCount;	
   	
   	//cout<<tof<<", "<<larCount<<", "<<larbkgCount<<", "<<garCount<<", "<<garbkgCount<<endl; 
   	hTof_LAr_no_bkg->SetBinContent(i+1, larCount_no_bkg);  
@@ -639,60 +626,76 @@ void Analyze() {
     hTof_LAr_bkg->SetBinContent(i+1, larbkgCount);  
     hTof_GAr_bkg->SetBinContent(i+1, garbkgCount); 
     
-    // nominal cross section
     if(garCount_no_bkg>0.) {
     	transCoeff = larCount_no_bkg*1.0/garCount_no_bkg*(qbeamtot_gar*1.0/qbeamtot_lar);
       hTrans_vs_tof_no_bkg->SetBinContent(i+1, transCoeff);
       hTrans_vs_tof_no_bkg->SetBinError(i+1, transCoeffError);
     }
-    if(transCoeff>0.0) {
+    if(transCoeff>0.) {
       xsec = (-1.0*log(transCoeff))/n_LAr; 
       if(energy>70e3&&energy<85e3) cout<<"nominal: "<<energy<<", "<<larCount/qbeamtot_lar*qbeamtot_gar<<", "<<larbkgCount/qbeamtot_lar*qbeamtot_gar<<", "<<garCount<<", "<<garbkgCount<<endl;
     }
     else xsec = 9999;
     	
     // Get statistical Error
-    std::vector<double> statErrors_tof = GetStatisticalErrors(larCount, larbkgCount, larbkgCount_low, larbkgCount_high,
-                                      garCount, garbkgCount, garbkgCount_low, garbkgCount_high,
+    double statError_tof = GetXsectionStatisticalErrors(larCount, larbkgCount, 
+                                      garCount, garbkgCount, 
   	                                  qbeamtot_lar, qbeamtot_gar);
+    
+    if(energy>50e3 && energy <70e3) {
+    	cout<<energy<<", "<<transCoeff<<endl;
+    }
     	
     if(tof<1e7 && xsec>0 && xsec<9999) {
     	grXsec_vs_tof_no_bkg->SetPoint(i, tof, xsec);
-    	grXsec_vs_tof_no_bkg->SetPointError(i, 0, 0, statErrors_tof.at(0), statErrors_tof.at(1));
+    	grXsec_vs_tof_no_bkg->SetPointError(i, 0, 0, statError_tof, statError_tof);
     }
     
     hXsec_vs_tof_no_bkg->SetBinContent(i+1,xsec);
-    hXsec_vs_tof_no_bkg->SetBinError(i+1, TMath::Max(statErrors_tof.at(0), statErrors_tof.at(1)));
+    hXsec_vs_tof_no_bkg->SetBinError(i+1, statError_tof);
     
     // cross section bound 1 (cross section upper bound)
-    larCount_no_bkg_bound1 = TMath::Max(0., larCount - larbkgCount_high);
-    garCount_no_bkg_bound1 = TMath::Max(0., garCount - garbkgCount_low);	
+    
+    if(larCount < larbkgCount_high) larbkgCount_high = larCount-eps;
+  	if(garCount < garbkgCount_low) garbkgCount_low = garCount-eps;
+    
+    larCount_no_bkg_bound1 = larCount - larbkgCount_high;
+    garCount_no_bkg_bound1 = garCount - garbkgCount_low;	
     if(garCount_no_bkg_bound1>0.) {
-      transCoeff = larCount_no_bkg_bound1*1.0/garCount_no_bkg_bound1*(qbeamtot_gar*1.0/qbeamtot_lar);
-      hTrans_vs_tof_no_bkg_bound1->SetBinContent(i+1, transCoeff);
+      transCoeff_bound1 = larCount_no_bkg_bound1*1.0/garCount_no_bkg_bound1*(qbeamtot_gar*1.0/qbeamtot_lar);
+      hTrans_vs_tof_no_bkg_bound1->SetBinContent(i+1, transCoeff_bound1);
     }
-    if(transCoeff>0.0) {
-      xsec_bound1 = (-1.0*log(transCoeff))/n_LAr;
-      if(energy>70e3&&energy<85e3) cout<<"upper bound: "<<energy<<", "<<larCount/qbeamtot_lar*qbeamtot_gar<<", "<<larbkgCount_high/qbeamtot_lar*qbeamtot_gar<<", "<<garCount<<", "<<garbkgCount_low<<endl;
-    }
+    //if(transCoeff_bound1>0.0) {
+    //  xsec_bound1 = (-1.0*log(transCoeff_bound1))/n_LAr;
+    //  if(energy>70e3&&energy<85e3) cout<<"upper bound: "<<energy<<", "<<larCount/qbeamtot_lar*qbeamtot_gar<<", "<<larbkgCount_high/qbeamtot_lar*qbeamtot_gar<<", "<<garCount<<", "<<garbkgCount_low<<endl;
+    //}
     else xsec_bound1 = 9999;
     
     // cross section bound 2 (cross section lower bound)
-    larCount_no_bkg_bound2 = TMath::Max(0., larCount - larbkgCount_low);	
-    garCount_no_bkg_bound2 = TMath::Max(0., garCount - garbkgCount_high);	
-    if(garCount_no_bkg_bound2>0.) {
-      transCoeff = larCount_no_bkg_bound2*1.0/garCount_no_bkg_bound2*(qbeamtot_gar*1.0/qbeamtot_lar);
-      hTrans_vs_tof_no_bkg_bound2->SetBinContent(i+1, transCoeff);
-    }
-    if(transCoeff>0.0) {
-      xsec_bound2 = (-1.0*log(transCoeff))/n_LAr;
+    if(larCount < larbkgCount_low) larbkgCount_low = larCount-eps;
+  	if(garCount < garbkgCount_high) garbkgCount_high = garCount-eps;
+    larCount_no_bkg_bound2 = larCount - larbkgCount_low;	
+    garCount_no_bkg_bound2 = garCount - garbkgCount_high;
+    //if(garCount_no_bkg_bound2>0.) {
+    //  transCoeff_bound2 = larCount_no_bkg_bound2*1.0/garCount_no_bkg_bound2*(qbeamtot_gar*1.0/qbeamtot_lar);
+    //  hTrans_vs_tof_no_bkg_bound2->SetBinContent(i+1, transCoeff_bound2);
+    //}
+    if(transCoeff_bound2>0.0) {
+      xsec_bound2 = (-1.0*log(transCoeff_bound2))/n_LAr;
       if(energy>70e3&&energy<85e3) cout<<"lower bound: "<<energy<<", "<<larCount/qbeamtot_lar*qbeamtot_gar<<", "<<larbkgCount_low/qbeamtot_lar*qbeamtot_gar<<", "<<garCount<<", "<<garbkgCount_high<<endl;
     }
     else xsec_bound2 = 9999;
     	
     xsec_low = xsec_bound2;
     xsec_high = xsec_bound1;
-    	
+    
+    std::vector<double> transErrors = GetTransmissionTotalErrors(larCount, larbkgCount, larbkgCount_low, larbkgCount_high,
+                                                     garCount, garbkgCount, garbkgCount_low, garbkgCount_high,
+  	                                                 qbeamtot_lar, qbeamtot_gar,
+  	                                                 xsec, xsec_low, xsec_high,"normal");
+    //if(energy>45e3&&energy<65e3) cout<<transCoeff<<", "<<transCoeff_bound2<<", "<<transCoeff_bound1
+    //    <<", "<<transCoeff*(1+transErrors.at(1))<<", "<<transCoeff*(1-transErrors.at(0))<<endl;	
+    
     	
 //    if(xsec_bound1>=xsec && xsec_bound2<=xsec) {
 //    	xsec_high = xsec_bound1;
@@ -706,10 +709,10 @@ void Analyze() {
   	//cout<<energy/1e3<<", "<<xsec_low<<", "<<xsec<<", "<<xsec_high<<endl;
   	
     // Get total error
-  	std::vector<double> totalErrors_tof = GetTotalErrors(larCount, larbkgCount, larbkgCount_low, larbkgCount_high,
+  	std::vector<double> totalErrors_tof = GetXsectionTotalErrors(larCount, larbkgCount, larbkgCount_low, larbkgCount_high,
                                                      garCount, garbkgCount, garbkgCount_low, garbkgCount_high,
   	                                                 qbeamtot_lar, qbeamtot_gar,
-  	                                                 xsec, xsec_low, xsec_high);
+  	                                                 xsec, xsec_low, xsec_high,"conservative");
     if(tof<1e7 && xsec>0 && xsec<9999) {
     	grXsec_vs_tof_no_bkg_total_error->SetPoint(i, tof, xsec);
     	grXsec_vs_tof_no_bkg_total_error->SetPointError(i, 0, 0, totalErrors_tof.at(0), totalErrors_tof.at(1));
@@ -718,12 +721,15 @@ void Analyze() {
     if(xsec<9999) {
       vec_tof.push_back(tof);
       vec_energy.push_back(energy);
-      vec_energy_error_low.push_back(energy - energyLow);
-      vec_energy_error_high.push_back(energyHigh - energy);
+      vec_energy_Error_minus.push_back(energy - energyLow);
+      vec_energy_Error_plus.push_back(energyHigh - energy);
       vec_xsec_tof.push_back(xsec);
-      vec_xsec_tof_stat_error.push_back(statErrors_tof.at(0));
-      vec_xsec_tof_total_error_low.push_back(totalErrors_tof.at(0));
-      vec_xsec_tof_total_error_high.push_back(totalErrors_tof.at(1));
+      vec_xsec_tof_stat_error.push_back(statError_tof);
+      vec_xsec_tof_total_Error_minus.push_back(totalErrors_tof.at(0));
+      vec_xsec_tof_total_Error_plus.push_back(totalErrors_tof.at(1));
+      vec_trans_tof.push_back(transCoeff);
+      vec_trans_tof_total_Error_minus.push_back(totalErrors_tof.at(1)*n_LAr*transCoeff);
+      vec_trans_tof_total_Error_plus.push_back(totalErrors_tof.at(0)*n_LAr*transCoeff);
     }
     
   }
@@ -738,21 +744,23 @@ void Analyze() {
 //  	energy = Parameters::GetEnergyFromTOF(flightPath, tof, tofoffset)*1000;
 //  	xsec = hXsec_vs_tof_no_bkg->GetBinContent(i+1);
 //  	xsecStatError = hXsec_vs_tof_no_bkg->GetBinError(i+1);
-//  	xsecError_high = sqrt(pow(xsecStatError, 2) + pow(xsec*0.01, 2) + pow(xsec*0.012, 2) + pow(xsec*0.009, 2) + pow(xsec*0.004, 2));
-//    xsecError_low = sqrt(pow(xsecStatError, 2) + pow(xsec*0.01, 2) + pow(xsec*0.012, 2) + pow(xsec*0.009, 2) + pow(xsec*0.004, 2) + pow(xsec*0.038, 2));
+//  	xsecError_plus = sqrt(pow(xsecStatError, 2) + pow(xsec*0.01, 2) + pow(xsec*0.012, 2) + pow(xsec*0.009, 2) + pow(xsec*0.004, 2));
+//    xsecError_minus = sqrt(pow(xsecStatError, 2) + pow(xsec*0.01, 2) + pow(xsec*0.012, 2) + pow(xsec*0.009, 2) + pow(xsec*0.004, 2) + pow(xsec*0.038, 2));
 //    grXsec_vs_energy_from_tof_no_bkg->SetPoint(i, energy/1e3, xsec);	    
-//    grXsec_vs_energy_from_tof_no_bkg->SetPointError(i, 0, 0, xsecError_low, xsecError_high); 
+//    grXsec_vs_energy_from_tof_no_bkg->SetPointError(i, 0, 0, xsecError_minus, xsecError_plus); 
 //  }
   for(int i=0;i<vec_tof.size();i++) {
   	//tof = vec_tof.at(i)*1e-3;
   	//energy = Parameters::GetEnergyFromTOF(flightPath, tof, tofoffset)*1000;
     grXsec_vs_energy_from_tof_no_bkg->SetPoint(i, vec_energy.at(i)/1e3, vec_xsec_tof.at(i));	    
-    //grXsec_vs_energy_from_tof_no_bkg->SetPointError(i, vec_energy_error_low.at(i)/1e3, vec_energy_error_high.at(i)/1e3, vec_xsec_tof_stat_error.at(i), vec_xsec_tof_stat_error.at(i)); 
+    //grXsec_vs_energy_from_tof_no_bkg->SetPointError(i, vec_energy_Error_minus.at(i)/1e3, vec_energy_Error_plus.at(i)/1e3, vec_xsec_tof_stat_error.at(i), vec_xsec_tof_stat_error.at(i)); 
     grXsec_vs_energy_from_tof_no_bkg->SetPointError(i, 0, 0, vec_xsec_tof_stat_error.at(i), vec_xsec_tof_stat_error.at(i));
   }
   fOutput->cd(); grXsec_vs_energy_from_tof_no_bkg->Write(); grXsec_vs_energy_from_tof_no_bkg->Write();
   
-  
+  grTrans_vs_energy_from_tof_no_bkg_total_error = new TGraphAsymmErrors(vec_tof.size());
+  grTrans_vs_energy_from_tof_no_bkg_total_error->SetName("grTrans_vs_energy_from_tof_no_bkg_total_error");
+  grTrans_vs_energy_from_tof_no_bkg_total_error->SetTitle("grTrans_vs_energy_from_tof_no_bkg_total_error");
   grXsec_vs_energy_from_tof_no_bkg_total_error = new TGraphAsymmErrors(vec_tof.size());
   grXsec_vs_energy_from_tof_no_bkg_total_error->SetName("grXsec_vs_energy_from_tof_no_bkg_total_error");
   grXsec_vs_energy_from_tof_no_bkg_total_error->SetTitle("grXsec_vs_energy_from_tof_no_bkg_total_error");
@@ -760,13 +768,18 @@ void Analyze() {
   	//tof = vec_tof.at(i)*1e-3;
   	//energy = Parameters::GetEnergyFromTOF(flightPath, tof, tofoffset)*1000;  	
   	energy = vec_energy.at(i)/1e3;
-  	energyError_low = vec_energy_error_low.at(i)/1e3;
-  	energyError_high = vec_energy_error_high.at(i)/1e3;
+  	energyError_minus = vec_energy_Error_minus.at(i)/1e3;
+  	energyError_plus = vec_energy_Error_plus.at(i)/1e3;
   	xsec = vec_xsec_tof.at(i);
-  	xsecError_low = vec_xsec_tof_total_error_low.at(i);
-    xsecError_high = vec_xsec_tof_total_error_high.at(i);
+  	xsecError_minus = vec_xsec_tof_total_Error_minus.at(i);
+    xsecError_plus = vec_xsec_tof_total_Error_plus.at(i);
     grXsec_vs_energy_from_tof_no_bkg_total_error->SetPoint(i, energy, xsec);	    
-    grXsec_vs_energy_from_tof_no_bkg_total_error->SetPointError(i, energyError_low, energyError_high, xsecError_low, xsecError_high); 
+    grXsec_vs_energy_from_tof_no_bkg_total_error->SetPointError(i, energyError_minus, energyError_plus, xsecError_minus, xsecError_plus); 
+    transCoeff = vec_trans_tof.at(i);
+    transError_minus = vec_trans_tof_total_Error_minus.at(i);
+    transError_plus = vec_trans_tof_total_Error_plus.at(i);
+    grTrans_vs_energy_from_tof_no_bkg_total_error->SetPoint(i, energy, transCoeff);	    
+    grTrans_vs_energy_from_tof_no_bkg_total_error->SetPointError(i, energyError_minus, energyError_plus, transError_minus, transError_plus);
   }
   fOutput->cd(); grXsec_vs_energy_from_tof_no_bkg_total_error->Write(); grXsec_vs_energy_from_tof_no_bkg_total_error->Write();
   
@@ -845,15 +858,15 @@ void Analyze() {
   
   // loop over log energy bins （after background subtraction）
   //std::vector<double> vec_energy;
-  //std::vector<double> vec_energy_error_high;
-  //std::vector<double> vec_energy_error_low;
+  //std::vector<double> vec_energy_Error_plus;
+  //std::vector<double> vec_energy_Error_minus;
   std::vector<double> vec_xsection;       
   std::vector<double> vec_xsection_convCorr;
-  std::vector<double> vec_xsec_error_low;
-  std::vector<double> vec_xsec_error_high;
-  std::vector<double> vec_xsec_error_conv_low;
-  std::vector<double> vec_xsec_error_conv_high;
-  vec_energy.clear(); vec_energy_error_low.clear(); vec_energy_error_high.clear();
+  std::vector<double> vec_xsec_Error_minus;
+  std::vector<double> vec_xsec_Error_plus;
+  std::vector<double> vec_xsec_error_conv_minus;
+  std::vector<double> vec_xsec_error_conv_plus;
+  vec_energy.clear(); vec_energy_Error_minus.clear(); vec_energy_Error_plus.clear();
   
   for(int i=0; i<hXsec_vs_e_logbin_no_bkg->GetNbinsX(); i++) { 	 
     energy = hXsec_vs_e_logbin_no_bkg->GetBinCenter(i+1);
@@ -905,27 +918,27 @@ void Analyze() {
     }
     else xsec = 9999.;
     // Get statistical Error
-    std::vector<double> statErrors = GetStatisticalErrors(larCount, larbkgCount, larbkgCount_low, larbkgCount_high,
-                                      garCount, garbkgCount, garbkgCount_low, garbkgCount_high,
+    double statError = GetXsectionStatisticalErrors(larCount, larbkgCount, 
+                                      garCount, garbkgCount, 
   	                                  qbeamtot_lar, qbeamtot_gar);
     // Get total error
-  	std::vector<double> totalErrors = GetTotalErrors(larCount, larbkgCount, larbkgCount_low, larbkgCount_high,
+  	std::vector<double> totalErrors = GetXsectionTotalErrors(larCount, larbkgCount, larbkgCount_low, larbkgCount_high,
                                                      garCount, garbkgCount, garbkgCount_low, garbkgCount_high,
   	                                                 qbeamtot_lar, qbeamtot_gar,
-  	                                                 xsec, xsec, xsec);
-  	double xsecError_low = totalErrors.at(0);
-  	double xsecError_high = totalErrors.at(1);
-  	//cout<<xsec<<", "<<xsecError_low/xsec<<", "<<xsecError_high/xsec<<endl;
+  	                                                 xsec, xsec, xsec, "conservative");
+  	double xsecError_minus = totalErrors.at(0);
+  	double xsecError_plus = totalErrors.at(1);
+  	//cout<<xsec<<", "<<xsecError_minus/xsec<<", "<<xsecError_plus/xsec<<endl;
     hXsec_vs_e_logbin_no_bkg->SetBinContent(i+1, xsec);
-    hXsec_vs_e_logbin_no_bkg->SetBinError(i+1, TMath::Max(statErrors.at(0), statErrors.at(1)));  //take the larger error
+    hXsec_vs_e_logbin_no_bkg->SetBinError(i+1, statError); 
     
     if(xsec<9999) {
       vec_energy.push_back(energy/1000);
-      vec_energy_error_low.push_back(binwidth*1.0/2);
-      vec_energy_error_high.push_back(binwidth*1.0/2);
+      vec_energy_Error_minus.push_back(binwidth*1.0/2);
+      vec_energy_Error_plus.push_back(binwidth*1.0/2);
       vec_xsection.push_back(xsec);
-      vec_xsec_error_low.push_back(totalErrors.at(0));
-      vec_xsec_error_high.push_back(totalErrors.at(1));
+      vec_xsec_Error_minus.push_back(totalErrors.at(0));
+      vec_xsec_Error_plus.push_back(totalErrors.at(1));
       // calculate xsec shift due to convolution
       double dE = binwidth/5;
       for(int j=0;j<6;j++) {
@@ -938,12 +951,12 @@ void Analyze() {
       double xsec_shift = xsec_endf_conv - xsec_endf;
       vec_xsection_convCorr.push_back(xsec - xsec_shift );
       if(xsec_endf<xsec_endf_conv) {
-      	vec_xsec_error_conv_low.push_back(totalErrors.at(0) + TMath::Abs(xsec_shift));
-        vec_xsec_error_conv_high.push_back(totalErrors.at(1));
+      	vec_xsec_error_conv_minus.push_back(totalErrors.at(0) + TMath::Abs(xsec_shift));
+        vec_xsec_error_conv_plus.push_back(totalErrors.at(1));
       }
       else {
-        vec_xsec_error_conv_low.push_back(totalErrors.at(0));
-        vec_xsec_error_conv_high.push_back(totalErrors.at(1) + TMath::Abs(xsec_shift));
+        vec_xsec_error_conv_minus.push_back(totalErrors.at(0));
+        vec_xsec_error_conv_plus.push_back(totalErrors.at(1) + TMath::Abs(xsec_shift));
       }
     }
   }
@@ -955,7 +968,7 @@ void Analyze() {
 	grXsec_vs_e_logbin_no_bkg->GetYaxis()->SetTitle("#sigma_{tot} [barn]"); 
 	for(int i=0; i<vec_energy.size(); i++) {
 	  grXsec_vs_e_logbin_no_bkg->SetPoint(i, vec_energy.at(i), vec_xsection.at(i));		
-	  grXsec_vs_e_logbin_no_bkg->SetPointError(i, 0, 0, vec_xsec_error_low.at(i), vec_xsec_error_high.at(i));
+	  grXsec_vs_e_logbin_no_bkg->SetPointError(i, 0, 0, vec_xsec_Error_minus.at(i), vec_xsec_Error_plus.at(i));
 	}
 	
 	// convert to TGraphAsymmErrors, add error due to convolution
@@ -966,7 +979,7 @@ void Analyze() {
 	grXsec_vs_e_logbin_no_bkg_convError->GetYaxis()->SetTitle("#sigma_{tot} [barn]"); 
 	for(int i=0; i<vec_energy.size(); i++) {
 	  grXsec_vs_e_logbin_no_bkg_convError->SetPoint(i, vec_energy.at(i), vec_xsection.at(i));		
-	  grXsec_vs_e_logbin_no_bkg_convError->SetPointError(i, 0, 0, vec_xsec_error_conv_low.at(i), vec_xsec_error_conv_high.at(i));
+	  grXsec_vs_e_logbin_no_bkg_convError->SetPointError(i, 0, 0, vec_xsec_error_conv_minus.at(i), vec_xsec_error_conv_plus.at(i));
 	}
 	
 	// convert to TGraphAsymmErrors, correct systematic shift due to convolution
@@ -977,7 +990,7 @@ void Analyze() {
 	grXsec_vs_e_logbin_no_bkg_convCorr->GetYaxis()->SetTitle("#sigma_{tot} [barn]"); 
 	for(int i=0; i<vec_energy.size(); i++) {
 	  grXsec_vs_e_logbin_no_bkg_convCorr->SetPoint(i, vec_energy.at(i), vec_xsection_convCorr.at(i));		
-	  grXsec_vs_e_logbin_no_bkg_convCorr->SetPointError(i, 0, 0, vec_xsec_error_low.at(i), vec_xsec_error_high.at(i));
+	  grXsec_vs_e_logbin_no_bkg_convCorr->SetPointError(i, 0, 0, vec_xsec_Error_minus.at(i), vec_xsec_Error_plus.at(i));
 	}
 	
 	
@@ -1158,15 +1171,37 @@ void Draw() {
   hTrans_vs_e_linearbin->Draw("hist");
   fOutput->cd(); c[ir]->Write();
   
-	////////////////////////// Draw transmission vs energy, logbin //////////////////////////////////////////
-	ir++; //c6
+//	////////////////////////// Draw transmission vs energy, logbin //////////////////////////////////////////
+//	ir++; //c6
+//  c[ir] = new TCanvas(Form("c%d", ir), Form("c%d", ir), 20*ir, 20*ir, 700, 500);
+//  c[ir]->cd();
+//  hTrans_vs_e_logbin->SetLineColor(4);
+//  hTrans_vs_e_logbin->SetMarkerStyle(20);
+//  hTrans_vs_e_logbin->SetMarkerColor(4);
+//  hTrans_vs_e_logbin->Draw("hist");
+//  fOutput->cd(); c[ir]->Write(); 
+  
+  /////////////////////////// Draw Transmission VS energy (converted from TOF) //////////////////////////
+  ir++; //c6
   c[ir] = new TCanvas(Form("c%d", ir), Form("c%d", ir), 20*ir, 20*ir, 700, 500);
   c[ir]->cd();
-  hTrans_vs_e_logbin->SetLineColor(4);
-  hTrans_vs_e_logbin->SetMarkerStyle(20);
-  hTrans_vs_e_logbin->SetMarkerColor(4);
-  hTrans_vs_e_logbin->Draw("hist");
-  fOutput->cd(); c[ir]->Write(); 
+  
+  grTrans_vs_energy_from_tof_no_bkg_total_error->SetLineColor(1);
+  grTrans_vs_energy_from_tof_no_bkg_total_error->SetMarkerStyle(20);
+  grTrans_vs_energy_from_tof_no_bkg_total_error->SetMarkerColor(1);
+  grTrans_vs_energy_from_tof_no_bkg_total_error->GetXaxis()->SetRangeUser(0,200);
+  grTrans_vs_energy_from_tof_no_bkg_total_error->GetYaxis()->SetRangeUser(0,1);
+  grTrans_vs_energy_from_tof_no_bkg_total_error->Draw("eap");
+  
+  l[ir] = new TLegend(0.55,0.7,0.85,0.85);
+  //l[ir]->AddEntry(hTrans_vs_tof,"ARTIE w/ bkg","l");
+  l[ir]->AddEntry(grTrans_vs_energy_from_tof_no_bkg_total_error,"ARTIE","p");
+  //l[ir]->AddEntry(hTrans_vs_tof_ENDF,"ENDF","l");
+  l[ir]->AddEntry(hTrans_vs_tof_ENDF_conv,"ENDF smeared","l");
+  l[ir]->AddEntry(hTrans_vs_tof_Winters,"EXFOR","l");
+  l[ir]->Draw("same");
+  fOutput->cd(); c[ir]->Write();
+  c[ir]->Print("../stage2_result/c2_Transmission_vs_TOF.png");
   
   /////////////////////////// Draw cross-section VS energy (converted from TOF) //////////////////////////
   ir++; //c7
@@ -1477,85 +1512,216 @@ void Draw() {
   
 }
 
-std::vector<double> GetTotalErrors(double larCount, double larBkg, double larBkg_high, double larBkg_low,
+double GetXsectionStatisticalErrors(double larCount, double larBkg, 
+	                                 double garCount, double garBkg, 
+                                   double larQbeam, double garQbeam) {
+
+  double larError_rel = sqrt(larCount)/(larCount-larBkg);
+  double garError_rel = sqrt(garCount)/(garCount-garBkg);
+  double larbkgError_rel = sqrt(larBkg)/(larCount-larBkg);
+  double garbkgError_rel = sqrt(garBkg)/(garCount-garBkg);
+  double larQbeamError_rel = sqrt(larQbeam)/larQbeam;
+  double garQbeamError_rel = sqrt(garQbeam)/garQbeam;
+  double statError_transmission_rel = sqrt(TMath::Power(larError_rel, 2) 
+  	                                        + TMath::Power(garError_rel, 2) 
+                                            + TMath::Power(larbkgError_rel, 2) 
+                                            + TMath::Power(garbkgError_rel, 2) 
+                                            + TMath::Power(larQbeamError_rel, 2) 
+                                            + TMath::Power(garQbeamError_rel, 2)
+                                          );
+  double statError_xsection_abs = 1.0/n_LAr * statError_transmission_rel;
+  
+  return statError_xsection_abs;
+}
+
+std::vector<double> GetXsectionSystematicErrors(double larCount, double larBkg, double larBkg_high, double larBkg_low,
 	                                 double garCount, double garBkg, double garBkg_high, double garBkg_low,
                                    double larQbeam, double garQbeam, 
-                                   double xsec, double xsec_low, double xsec_high) {
+                                   double xsec, double xsec_low, double xsec_high, TString option) {
+  double larbkgError_rel = sqrt(larBkg)/(larCount-larBkg);
+  double garbkgError_rel = sqrt(garBkg)/(garCount-garBkg);
+  double larbkgError_minus_rel, larbkgError_plus_rel, garbkgError_minus_rel, garbkgError_plus_rel;
+  double sysError_transmission_minus_rel, sysError_transmission_plus_rel;
+  double sysError_xsection_bkg_minus_abs, sysError_xsection_bkg_plus_abs;
+  double sysError_xsection_minus_abs, sysError_xsection_plus_abs;
+  if(option=="normal") {
+  	larbkgError_minus_rel = (larBkg-larBkg_low)/(larCount-larBkg);
+    larbkgError_plus_rel = (larBkg_high-larBkg)/(larCount-larBkg); 
+    garbkgError_minus_rel = (garBkg-garBkg_low)/(garCount-garBkg);
+    garbkgError_plus_rel = (garBkg_high-garBkg)/(garCount-garBkg);	
+    
+  	sysError_transmission_minus_rel = sqrt(TMath::Power(larbkgError_plus_rel, 2) 
+    	                                      + TMath::Power(garbkgError_minus_rel, 2) 
+                                          );
+    sysError_transmission_plus_rel = sqrt(TMath::Power(larbkgError_minus_rel, 2) 
+                                           	+ TMath::Power(garbkgError_plus_rel, 2)
+                                          );
+    // calculate systematic error due to background modeling
+    sysError_xsection_bkg_minus_abs = 1.0/n_LAr * sysError_transmission_plus_rel; //anti-correlated
+    sysError_xsection_bkg_plus_abs = 1.0/n_LAr * sysError_transmission_minus_rel; // anti-correlated
+  
+    // get systematic errors from the Parameter.C
+    sysError_xsection_minus_abs = Parameters::GetSystematicError_minus()*xsec;
+    sysError_xsection_plus_abs = Parameters::GetSystematicError_plus()*xsec;
+    	
+    // calculate total systematic errors
+    sysError_xsection_minus_abs = sqrt(TMath::Power(sysError_xsection_bkg_minus_abs, 2) + TMath::Power(sysError_xsection_minus_abs, 2));
+    sysError_xsection_plus_abs = sqrt(TMath::Power(sysError_xsection_bkg_plus_abs, 2) + TMath::Power(sysError_xsection_plus_abs, 2));
+  }  
+  
+  else if(option=="conservative") {
+  	// get systematic errors due to background modeling
+    double sysError_xsection_bkg_minus_abs = xsec - xsec_low;
+    double sysError_xsection_bkg_plus_abs = xsec_high - xsec;
+  
+    // get systematic errors from the Parameter.C
+    sysError_xsection_minus_abs = Parameters::GetSystematicError_minus()*xsec;
+    sysError_xsection_plus_abs = Parameters::GetSystematicError_plus()*xsec;
+    	
+    // calculate total systematic errors
+    sysError_xsection_minus_abs = sqrt(TMath::Power(sysError_xsection_bkg_minus_abs, 2) + TMath::Power(sysError_xsection_minus_abs, 2));
+    sysError_xsection_plus_abs = sqrt(TMath::Power(sysError_xsection_bkg_plus_abs, 2) + TMath::Power(sysError_xsection_plus_abs, 2));
+  }  
+  else cout<<"Error in GetXsectionSystematicErrors(): Wrong option for error calculation!"<<endl;
+  std::vector<double> sysErrors = {sysError_xsection_minus_abs, sysError_xsection_plus_abs};
+  return sysErrors;
+                                 	
+}
 
-  double larError = sqrt(larCount)/(larCount-larBkg);
-  double garError = sqrt(garCount)/(garCount-garBkg);
-  double larbkgError = sqrt(larBkg)/(larCount-larBkg);
-  double larbkgError_low = larbkgError;
-  double larbkgError_high = larbkgError;
-  //double larbkgError_low = TMath::Abs(larBkg-larBkg_low)/(larCount-larBkg);
-  //double larbkgError_high = TMath::Abs(larBkg_high-larBkg)/(larCount-larBkg);
-  double garbkgError = sqrt(garBkg)/(garCount-garBkg);
-  double garbkgError_low = garbkgError;
-  double garbkgError_high = garbkgError;
-  //double garbkgError_low = TMath::Abs(garBkg-garBkg_low)/(garCount-garBkg);
-  //double garbkgError_high = TMath::Abs(garBkg_high-garBkg)/(garCount-garBkg);
-  double larQbeamError = sqrt(larQbeam)/larQbeam;
-  double garQbeamError = sqrt(garQbeam)/garQbeam;
-  double statError_transmission_low = sqrt(larError*larError + garError*garError + 
-                                           larbkgError_low*larbkgError_low + garbkgError_low*garbkgError_low + 
-                                           larQbeamError*larQbeamError + garQbeamError*garQbeamError);
-  double statError_transmission_high = sqrt(larError*larError + garError*garError + 
-                                           larbkgError_high*larbkgError_high + garbkgError_high*garbkgError_high + 
-                                           larQbeamError*larQbeamError + garQbeamError*garQbeamError);
-  double statError_xsection_low = 1.0/n_LAr * statError_transmission_low;
-  double statError_xsection_high = 1.0/n_LAr * statError_transmission_high;
-  // get systematic errors from the Parameter.C
-  double sysError_xsection_low = Parameters::GetSystematicError_Low()*xsec;
-  double sysError_xsection_high = Parameters::GetSystematicError_High()*xsec;
-  // get systematic errors due to gaseous argon background fluctuation
-  double sysError_xsection_bkg_low = xsec-xsec_low;
-  double sysError_xsection_bkg_high = xsec_high-xsec;
-  // calculate total error
-  double totalError_xsection_low = sqrt(statError_xsection_low*statError_xsection_low 
-                                        + sysError_xsection_low*sysError_xsection_low
-                                        + sysError_xsection_bkg_low*sysError_xsection_bkg_low
+std::vector<double> GetXsectionTotalErrors(double larCount, double larBkg, double larBkg_high, double larBkg_low,
+	                                 double garCount, double garBkg, double garBkg_high, double garBkg_low,
+                                   double larQbeam, double garQbeam, 
+                                   double xsec, double xsec_low, double xsec_high, TString option) {
+  option = "normal";
+/*  double larQbeamError_rel = sqrt(larQbeam)/larQbeam;
+  double garQbeamError_rel = sqrt(garQbeam)/garQbeam;
+  double larError_rel = sqrt(larCount)/(larCount-larBkg);
+  double garError_rel = sqrt(garCount)/(garCount-garBkg);
+  double larbkgError_rel = sqrt(larBkg)/(larCount-larBkg);
+  double garbkgError_rel = sqrt(garBkg)/(garCount-garBkg);
+  double larbkgError_minus_rel, larbkgError_plus_rel, garbkgError_minus_rel, garbkgError_plus_rel;
+  double statError_transmission_minus_rel, statError_transmission_plus_rel;
+  double statError_xsection_minus_abs, statError_xsection_plus_abs;
+  double sysError_xsection_minus_abs, sysError_xsection_plus_abs; //separately calculated. 
+  double totalError_xsection_minus_abs, totalError_xsection_plus_abs;
+  if(option=="normal") {
+    larbkgError_minus_rel = (larBkg-larBkg_low)/(larCount-larBkg);
+    larbkgError_plus_rel = (larBkg_high-larBkg)/(larCount-larBkg); 
+    garbkgError_minus_rel = (garBkg-garBkg_low)/(garCount-garBkg);
+    garbkgError_plus_rel = (garBkg_high-garBkg)/(garCount-garBkg);	
+    statError_transmission_minus_rel = sqrt(TMath::Power(larError_rel, 2) 
+    	                                      + TMath::Power(garError_rel, 2) 
+    	                                      + TMath::Power(larbkgError_plus_rel, 2) 
+    	                                      + TMath::Power(garbkgError_minus_rel, 2) 
+                                            + TMath::Power(larQbeamError_rel, 2) 
+                                            + TMath::Power(garQbeamError_rel, 2)
+                                          );
+    statError_transmission_plus_rel = sqrt(TMath::Power(larError_rel, 2) 
+    	                                      + TMath::Power(garError_rel, 2)
+                                            + TMath::Power(larbkgError_minus_rel, 2) 
+                                           	+ TMath::Power(garbkgError_plus_rel, 2)
+                                            + TMath::Power(larQbeamError_rel, 2) 
+                                            + TMath::Power(garQbeamError_rel, 2)
+                                          );
+    statError_xsection_minus_abs = 1.0/n_LAr * statError_transmission_plus_rel; //anti-correlated
+    statError_xsection_plus_abs = 1.0/n_LAr * statError_transmission_minus_rel; // anti-correlated
+    
+    // calculate systematic error due to background modeling
+    
+    
+    // get systematic errors from the Parameter.C
+    sysError_xsection_minus_abs = Parameters::GetSystematicError_minus()*xsec;
+    sysError_xsection_plus_abs = Parameters::GetSystematicError_plus()*xsec;
+    // calculate total error
+    totalError_xsection_minus_abs = sqrt(TMath::Power(statError_xsection_minus_abs, 2) 
+                                        + TMath::Power(sysError_xsection_minus_abs, 2)
                                         );
-  double totalError_xsection_high = sqrt(statError_xsection_high*statError_xsection_high 
-                                         + sysError_xsection_high*sysError_xsection_high
-                                         + sysError_xsection_bkg_high*sysError_xsection_bkg_high
+    totalError_xsection_plus_abs = sqrt(TMath::Power(statError_xsection_plus_abs, 2) 
+                                         + TMath::Power(sysError_xsection_plus_abs, 2)
                                          );
-  //totalError_xsection_low = statError_xsection_low;
-  //totalError_xsection_high = statError_xsection_high;
-  std::vector<double> totalErrors = {totalError_xsection_low, totalError_xsection_high};
+  }
+  else if(option=="conservative") {
+    statError_transmission_minus_rel = sqrt(TMath::Power(larError_rel, 2) 
+    	                                    + TMath::Power(garError_rel, 2) 
+    	                                    + TMath::Power(larbkgError_rel, 2)
+    	                                    + TMath::Power(garbkgError_rel ,2) 
+    	                                    + TMath::Power(larQbeamError_rel, 2) 
+    	                                    + TMath::Power(garQbeamError_rel,2)
+    	                                   );
+    statError_transmission_plus_rel = statError_transmission_minus_rel;
+    statError_xsection_minus_abs = 1.0/n_LAr * statError_transmission_plus_rel;
+    statError_xsection_plus_abs = statError_xsection_minus_abs;
+    // get systematic errors from the Parameter.C
+    sysError_xsection_minus_abs = Parameters::GetSystematicError_minus()*xsec;
+    sysError_xsection_plus_abs = Parameters::GetSystematicError_plus()*xsec;
+    // get systematic errors due to gaseous argon background fluctuation
+    double sysError_xsection_bkg_minus_abs = xsec-xsec_low;
+    double sysError_xsection_bkg_plus_abs = xsec_high-xsec;
+    totalError_xsection_minus_abs = sqrt(TMath::Power(statError_xsection_minus_abs, 2)
+                                          + TMath::Power(sysError_xsection_minus_abs, 2)
+                                          + TMath::Power(sysError_xsection_bkg_minus_abs, 2)
+                                      );
+    totalError_xsection_plus_abs = sqrt(TMath::Power(statError_xsection_plus_abs, 2) 
+                                         + TMath::Power(sysError_xsection_plus_abs, 2)
+                                         + TMath::Power(sysError_xsection_bkg_plus_abs, 2)
+                                       );
+  }
+  else cout<<"Error in GetXsectionTotalErrors(): Wrong option for error calculation!"<<endl;*/
+  double statError = GetXsectionStatisticalErrors(larCount, larBkg, 
+	                                 garCount, garBkg, 
+                                   larQbeam, garQbeam);
+  
+  std::vector<double> sysErrors = GetXsectionSystematicErrors(larCount, larBkg, larBkg_high, larBkg_low,
+	                                 garCount, garBkg, garBkg_high, garBkg_low,
+                                   larQbeam, garQbeam, 
+                                   xsec, xsec_low, xsec_high, option);
+  
+  double sysError_minus = sysErrors.at(0);
+  double sysError_plus = sysErrors.at(1);
+  
+  std::vector<double> totalErrors = {sqrt(TMath::Power(statError, 2) + TMath::Power(sysError_minus, 2)), sqrt(TMath::Power(statError, 2) + TMath::Power(sysError_plus, 2))};
   return totalErrors;
 }
 
-std::vector<double> GetStatisticalErrors(double larCount, double larBkg, double larBkg_high, double larBkg_low,
+
+
+std::vector<double> GetTransmissionTotalErrors(double larCount, double larBkg, double larBkg_high, double larBkg_low,
 	                                 double garCount, double garBkg, double garBkg_high, double garBkg_low,
-                                   double larQbeam, double garQbeam) {
-
-  double larError = sqrt(larCount)/(larCount-larBkg);
-  double garError = sqrt(garCount)/(garCount-garBkg);
-  double larbkgError = sqrt(larBkg)/(larCount-larBkg);
-  double larbkgError_low = larbkgError;
-  double larbkgError_high = larbkgError;
-  //double larbkgError_low = TMath::Abs(larBkg-larBkg_low)/(larCount-larBkg);
-  //double larbkgError_high = TMath::Abs(larBkg_high-larBkg)/(larCount-larBkg);
-  double garbkgError = sqrt(garBkg)/(garCount-garBkg);
-  double garbkgError_low = garbkgError;
-  double garbkgError_high = garbkgError;
-  //double garbkgError_low = TMath::Abs(garBkg-garBkg_low)/(garCount-garBkg);
-  //double garbkgError_high = TMath::Abs(garBkg_high-garBkg)/(garCount-garBkg);
-  double larQbeamError = sqrt(larQbeam)/larQbeam;
-  double garQbeamError = sqrt(garQbeam)/garQbeam;
-  double statError_transmission_low = sqrt(larError*larError + garError*garError 
-                                           + larbkgError_low*larbkgError_low + garbkgError_low*garbkgError_low 
-                                           + larQbeamError*larQbeamError + garQbeamError*garQbeamError
-                                           );
-  double statError_transmission_high = sqrt(larError*larError + garError*garError 
-                                            + larbkgError_high*larbkgError_high + garbkgError_high*garbkgError_high 
-                                            + larQbeamError*larQbeamError + garQbeamError*garQbeamError
-                                            );
-  double statError_xsection_low = 1.0/n_LAr * statError_transmission_low;
-  double statError_xsection_high = 1.0/n_LAr * statError_transmission_high;
+                                   double larQbeam, double garQbeam, 
+                                   double xsec, double xsec_low, double xsec_high, TString option) {
+  option = "normal";
+  double larQbeamError_rel = sqrt(larQbeam)/larQbeam;
+  double garQbeamError_rel = sqrt(garQbeam)/garQbeam;
+  double larError_rel = sqrt(larCount)/(larCount-larBkg);
+  double garError_rel = sqrt(garCount)/(garCount-garBkg);
+  double larbkgError_rel = sqrt(larBkg)/(larCount-larBkg);
+  double garbkgError_rel = sqrt(garBkg)/(garCount-garBkg);
+  double larbkgError_minus_rel, larbkgError_plus_rel, garbkgError_minus_rel, garbkgError_plus_rel;
+  double statError_transmission_minus_rel, statError_transmission_plus_rel;
+  double statError_xsection_minus_abs, statError_xsection_plus_abs;
+  double sysError_xsection_minus_abs, sysError_xsection_plus_abs; //separately calculated. 
+  double totalError_xsection_minus_abs, totalError_xsection_plus_abs;
+  if(option=="normal") {
+    larbkgError_minus_rel = (larBkg-larBkg_low)/(larCount-larBkg);
+    larbkgError_plus_rel = (larBkg_high-larBkg)/(larCount-larBkg); 
+    garbkgError_minus_rel = (garBkg-garBkg_low)/(garCount-garBkg);
+    garbkgError_plus_rel = (garBkg_high-garBkg)/(garCount-garBkg);	
+    statError_transmission_minus_rel = sqrt(larError_rel*larError_rel + garError_rel*garError_rel + 
+                                           larbkgError_minus_rel*larbkgError_minus_rel + garbkgError_minus_rel*garbkgError_minus_rel + 
+                                           larQbeamError_rel*larQbeamError_rel + garQbeamError_rel*garQbeamError_rel);
+    statError_transmission_plus_rel = sqrt(larError_rel*larError_rel + garError_rel*garError_rel + 
+                                           larbkgError_plus_rel*larbkgError_plus_rel + garbkgError_plus_rel*garbkgError_plus_rel + 
+                                           larQbeamError_rel*larQbeamError_rel + garQbeamError_rel*garQbeamError_rel);
+  }
+  else if(option=="conservative") {
+    statError_transmission_minus_rel = sqrt(larError_rel*larError_rel + garError_rel*garError_rel + 
+                                    larbkgError_rel*larbkgError_rel+ garbkgError_rel*garbkgError_rel + 
+                                    larQbeamError_rel*larQbeamError_rel + garQbeamError_rel*garQbeamError_rel);
+    statError_transmission_plus_rel = statError_transmission_minus_rel;
+    
+  }
+  else cout<<"Error in GetXsectionTotalErrors(): Wrong option for error calculation!"<<endl;
   
-  std::vector<double> statErrors = {statError_xsection_low , statError_xsection_high};
-  return statErrors;
+  std::vector<double> totalErrors = {statError_transmission_minus_rel, statError_transmission_plus_rel};
+  return totalErrors;
 }
-
-

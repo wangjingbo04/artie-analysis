@@ -61,13 +61,14 @@ void Parameters::Initialize() {
   fCarbonRunNos = {21068, 21069, 21070, 21071, 21072, 21073, 21074, 21075, 21076, 21077, 21078, 21079};                                                
   fCarbonGArRunNos = {21014, 21015, 21016, 21017, 21018, 21019, 21020, 21021, 21022};      
   
-  fSystematicError_high = sqrt(0.01*0.01 + //overall beam instability
-                               0.015*0.015 +  // effective density
+  fSystematicError_plus = sqrt(0.011*0.011 + //overall beam instability
+                               0.013*0.013 +  // effective density
                                0.004*0.004);  // atmospheric pressure
-  fSystematicError_low = sqrt(0.01*0.01 +  //overall beam instability
+                               
+  fSystematicError_minus = sqrt(0.011*0.011 +  //overall beam instability
                               0.031*0.031 +  // filling period instability
-                              0.015*0.015 + // effective density
-                              0.024*0.024 +  // ice buildup
+                              0.013*0.013 + // effective density
+                              0.038*0.038 +  // ice buildup
                               0.004*0.004);  // atmospheric pressure
 }
 
@@ -135,12 +136,12 @@ TGraph* Parameters::GetTOFCorrectionGraph() {
   return Instance()->fTOFCorr;	
 }
 
-Double_t Parameters::GetSystematicError_High() {
-  return Instance()->fSystematicError_high;	
+Double_t Parameters::GetSystematicError_plus() {
+  return Instance()->fSystematicError_plus;	
 }
 
-Double_t Parameters::GetSystematicError_Low() {
-  return Instance()->fSystematicError_low;	
+Double_t Parameters::GetSystematicError_minus() {
+  return Instance()->fSystematicError_minus;	
 }
 
 TGraph* Parameters::ENDFArgon() {
