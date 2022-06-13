@@ -61,15 +61,20 @@ void Parameters::Initialize() {
   fCarbonRunNos = {21068, 21069, 21070, 21071, 21072, 21073, 21074, 21075, 21076, 21077, 21078, 21079};                                                
   fCarbonGArRunNos = {21014, 21015, 21016, 21017, 21018, 21019, 21020, 21021, 21022};      
   
-  fSystematicError_plus = sqrt(0.011*0.011 + //overall beam instability
-                               0.013*0.013 +  // effective density
+/*  fSystematicError_plus = sqrt(0.011*0.011 + //overall beam instability
+                               0.013*0.013 +  // effective target density
                                0.004*0.004);  // atmospheric pressure
                                
   fSystematicError_minus = sqrt(0.011*0.011 +  //overall beam instability
                               0.031*0.031 +  // filling period instability
-                              0.013*0.013 + // effective density
+                              0.013*0.013 + // effective target density
                               0.038*0.038 +  // ice buildup
-                              0.004*0.004);  // atmospheric pressure
+                              0.004*0.004);  // atmospheric pressure*/
+                              
+  fSystematicError_plus = 0.013; // effective target density
+                               
+  fSystematicError_minus = 0.013; // effective target density
+                              
 }
 
 std::vector<int> Parameters::GetLArRuns() {

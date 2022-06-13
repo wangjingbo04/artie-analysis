@@ -262,12 +262,16 @@ void LoadParameters() {
     grENDF_scale2keV->SetPoint(i, x/1000, y);	
   }
   grENDF_conv_scale2keV = new TGraph(grENDF_conv->GetN());
+  grENDF_conv_scale2keV->SetTitle("ENDF smered");
+  grENDF_conv_scale2keV->SetName("ENDF_smered");
   for(int i=0;i<grENDF_conv->GetN();i++) {
   	double x = grENDF_conv->GetPointX(i);
   	double y = grENDF_conv->GetPointY(i);
     grENDF_conv_scale2keV->SetPoint(i, x/1000, y);	
   }
   grWinters_scale2keV = new TGraphErrors(grWinters->GetN());
+  grWinters_scale2keV->SetTitle("Winters cross section in keV");
+  grWinters_scale2keV->SetName("Winters_keV");
   for(int i=0;i<grWinters->GetN();i++) {
   	double x = grWinters->GetPointX(i);
   	double y = grWinters->GetPointY(i);
@@ -616,10 +620,9 @@ void Analyze() {
     double larCount_mc, garCount_mc, larbkgCount_mc, garbkgCount_mc, qbeamtot_lar_mc, qbeamtot_gar_mc;
     double larCount_no_bkg_mc, garCount_no_bkg_mc, transCoeff_mc;
     for(int i=0;i<1000;i++) {
-    	//larCount_mc = rand3.Gaus(larCount, sqrt(larCount));
-    	//garCount_mc = rand3.Gaus(garCount, sqrt(garCount));
     	larCount_mc = larCount;
     	garCount_mc = garCount;
+    	
       larbkgCount_mc = rand3.Gaus(larbkgCount, TMath::Max(larbkgCount-larbkgCount_low, larbkgCount_high-larbkgCount));
       garbkgCount_mc = rand3.Uniform(garbkgCount_low, garbkgCount_high);
       //qbeamtot_lar_mc = rand3.Gaus(qbeamtot_lar, sqrt(qbeamtot_lar));
@@ -631,6 +634,30 @@ void Analyze() {
     	if(garCount_mc < garbkgCount_mc) garbkgCount_mc = garCount_mc-eps;
     	larCount_no_bkg_mc = larCount_mc - larbkgCount_mc;	
     	garCount_no_bkg_mc = garCount_mc - garbkgCount_mc;	
+    	
+    	// add 1.15% beam stability uncertainty to liquid argon counts
+    	//larCount_no_bkg_mc = rand3.Gaus(larCount_no_bkg_mc, larCount_no_bkg_mc*0.0115);
+    	
+    	double larCount_no_bkg_mc_sysError_plus=0, larCount_no_bkg_mc_sysError_minus=0;
+    	// 1.15% beam stability uncertainty to liquid argon counts
+    	double larCount_mc_sysError_beam = larCount_no_bkg_mc * 0.0115;
+    	// one-sided 1% liquid filling uncertainty on liquid argon counts
+    	double larCount_mc_sysError_fill = larCount_no_bkg_mc * 0.00;
+    	// one-sided 3.8% maximum reduction on liquid argon counts due to ice buildup
+    	double larCount_mc_sysError_ice = larCount_no_bkg_mc * 0.038;
+    	// atmospheric pressure uncertainty is included by beam stability
+    	
+    	larCount_no_bkg_mc_sysError_plus = sqrt(TMath::Power(larCount_mc_sysError_beam, 2)
+    		                                      + TMath::Power(larCount_mc_sysError_fill, 2)
+    		                                      + TMath::Power(larCount_mc_sysError_ice, 2)
+    	                                       );
+    	larCount_no_bkg_mc_sysError_minus = sqrt(TMath::Power(larCount_mc_sysError_beam, 2)
+    		                                      );
+    	if(rand3.Uniform()<=0.5) larCount_no_bkg_mc -= TMath::Abs(rand3.Gaus(0, larCount_no_bkg_mc_sysError_minus));
+    	else larCount_no_bkg_mc += TMath::Abs(rand3.Gaus(0, larCount_no_bkg_mc_sysError_plus));
+    	
+    	// add 3.19% beam stability uncertainty to gaseous argon counts
+    	garCount_no_bkg_mc = rand3.Gaus(garCount_no_bkg_mc, garCount_no_bkg_mc*0.0319);
     	
     	transCoeff_mc = larCount_no_bkg_mc*1.0/garCount_no_bkg_mc*(qbeamtot_gar_mc*1.0/qbeamtot_lar_mc);
     	vec_transCoeff_mc.push_back(transCoeff_mc);
@@ -1087,7 +1114,7 @@ void Draw() {
   grTrans_vs_energy_ENDF->SetLineStyle(2);
   grTrans_vs_energy_ENDF->SetLineColor(4);
   grTrans_vs_energy_ENDF->GetYaxis()->SetRangeUser(0,1);
-  grTrans_vs_energy_ENDF->GetXaxis()->SetRangeUser(20,200);
+  grTrans_vs_energy_ENDF->GetXaxis()->SetRangeUser(20,70);
   grTrans_vs_energy_ENDF->GetXaxis()->SetTitle("E(keV)");
   grTrans_vs_energy_ENDF->GetYaxis()->SetTitle("Transmission");
   grTrans_vs_energy_ENDF->Draw("al");
@@ -1125,7 +1152,7 @@ void Draw() {
   
   ofstream outfile;
   outfile.open("Transmission.txt", ios::out);
-  outfile<<"energy(keV)"<<"\t"<<"transmission"<<"\t"<<"error_high"<<"\t"<<"error_low"<<endl;
+  outfile<<"energy (keV)"<<"\t"<<"transmission"<<"\t"<<"error_high"<<"\t"<<"error_low"<<endl;
   for(int i=0;i<npoints;i++) {
     outfile<<grTrans_vs_energy_from_tof_no_bkg_total_error->GetPointX(i)<<"\t"
     <<grTrans_vs_energy_from_tof_no_bkg_total_error->GetPointY(i)<<"\t"
@@ -1145,9 +1172,10 @@ void Draw() {
   c[ir]->SetLogy();  
   TGaxis::SetMaxDigits(3);
   grENDF_scale2keV->SetTitle("");
+  grENDF_scale2keV->SetName("ENDF_unsmeared");
   grENDF_scale2keV->GetXaxis()->SetTitle("E (keV)");
   grENDF_scale2keV->GetXaxis()->SetNdivisions(505);
-  grENDF_scale2keV->GetXaxis()->SetRangeUser(30, 70);
+  grENDF_scale2keV->GetXaxis()->SetRangeUser(20, 70);
   grENDF_scale2keV->GetYaxis()->SetTitle("#sigma_{tot} (b)");
   //grENDF_scale2keV->GetYaxis()->SetRangeUser(-0.04, 0.6);
   grENDF_scale2keV->GetYaxis()->SetRangeUser(4e-3, 6);
@@ -1180,6 +1208,11 @@ void Draw() {
   grENDF_scale2keV->DrawClone("lsame");
   grENDF_conv_scale2keV->Draw("lsame");
   grWinters_scale2keV->Draw("lsame");
+  
+  fOutput->cd();
+  grENDF_scale2keV->Write();
+  grENDF_conv_scale2keV->Write();
+  grWinters_scale2keV->Write();
   
   l[ir] = new TLegend(0.3,0.7,0.6,0.95);
   l[ir]->AddEntry(grENDF_scale2keV,"ENDF unsmeared","l");
@@ -1274,80 +1307,6 @@ std::vector<double> GetXsectionTotalErrors(double larCount, double larBkg, doubl
 	                                 double garCount, double garBkg, double garBkg_high, double garBkg_low,
                                    double larQbeam, double garQbeam, 
                                    double xsec, double xsec_low, double xsec_high, TString option) {
-/*  double larQbeamError_rel = sqrt(larQbeam)/larQbeam;
-  double garQbeamError_rel = sqrt(garQbeam)/garQbeam;
-  double larError_rel = sqrt(larCount)/(larCount-larBkg);
-  double garError_rel = sqrt(garCount)/(garCount-garBkg);
-  double larbkgError_rel = sqrt(larBkg)/(larCount-larBkg);
-  double garbkgError_rel = sqrt(garBkg)/(garCount-garBkg);
-  double larbkgError_minus_rel, larbkgError_plus_rel, garbkgError_minus_rel, garbkgError_plus_rel;
-  double statError_transmission_minus_rel, statError_transmission_plus_rel;
-  double statError_xsection_minus_abs, statError_xsection_plus_abs;
-  double sysError_xsection_minus_abs, sysError_xsection_plus_abs; //separately calculated. 
-  double totalError_xsection_minus_abs, totalError_xsection_plus_abs;
-  if(option=="normal") {
-    larbkgError_minus_rel = (larBkg-larBkg_low)/(larCount-larBkg);
-    larbkgError_plus_rel = (larBkg_high-larBkg)/(larCount-larBkg); 
-    garbkgError_minus_rel = (garBkg-garBkg_low)/(garCount-garBkg);
-    garbkgError_plus_rel = (garBkg_high-garBkg)/(garCount-garBkg);	
-    statError_transmission_minus_rel = sqrt(TMath::Power(larError_rel, 2) 
-    	                                      + TMath::Power(garError_rel, 2) 
-    	                                      + TMath::Power(larbkgError_plus_rel, 2) 
-    	                                      + TMath::Power(garbkgError_minus_rel, 2) 
-                                            + TMath::Power(larQbeamError_rel, 2) 
-                                            + TMath::Power(garQbeamError_rel, 2)
-                                          );
-    statError_transmission_plus_rel = sqrt(TMath::Power(larError_rel, 2) 
-    	                                      + TMath::Power(garError_rel, 2)
-                                            + TMath::Power(larbkgError_minus_rel, 2) 
-                                           	+ TMath::Power(garbkgError_plus_rel, 2)
-                                            + TMath::Power(larQbeamError_rel, 2) 
-                                            + TMath::Power(garQbeamError_rel, 2)
-                                          );
-    statError_xsection_minus_abs = 1.0/n_LAr * statError_transmission_plus_rel; //anti-correlated
-    statError_xsection_plus_abs = 1.0/n_LAr * statError_transmission_minus_rel; // anti-correlated
-    
-    // calculate systematic error due to background modeling
-    
-    
-    // get systematic errors from the Parameter.C
-    sysError_xsection_minus_abs = Parameters::GetSystematicError_mi5nus()*xsec;
-    sysError_xsection_plus_abs = Parameters::GetSystematicError_plus()*xsec;
-    // calculate total error
-    totalError_xsection_minus_abs = sqrt(TMath::Power(statError_xsection_minus_abs, 2) 
-                                        + TMath::Power(sysError_xsection_minus_abs, 2)
-                                        );
-    totalError_xsection_plus_abs = sqrt(TMath::Power(statError_xsection_plus_abs, 2) 
-                                         + TMath::Power(sysError_xsection_plus_abs, 2)
-                                         );
-  }
-  else if(option=="conservative") {
-    statError_transmission_minus_rel = sqrt(TMath::Power(larError_rel, 2) 
-    	                                    + TMath::Power(garError_rel, 2) 
-    	                                    + TMath::Power(larbkgError_rel, 2)
-    	                                    + TMath::Power(garbkgError_rel ,2) 
-    	                                    + TMath::Power(larQbeamError_rel, 2) 
-    	                                    + TMath::Power(garQbeamError_rel,2)
-    	                                   );
-    statError_transmission_plus_rel = statError_transmission_minus_rel;
-    statError_xsection_minus_abs = 1.0/n_LAr * statError_transmission_plus_rel;
-    statError_xsection_plus_abs = statError_xsection_minus_abs;
-    // get systematic errors from the Parameter.C
-    sysError_xsection_minus_abs = Parameters::GetSystematicError_minus()*xsec;
-    sysError_xsection_plus_abs = Parameters::GetSystematicError_plus()*xsec;
-    // get systematic errors due to gaseous argon background fluctuation
-    double sysError_xsection_bkg_minus_abs = xsec-xsec_low;
-    double sysError_xsection_bkg_plus_abs = xsec_high-xsec;
-    totalError_xsection_minus_abs = sqrt(TMath::Power(statError_xsection_minus_abs, 2)
-                                          + TMath::Power(sysError_xsection_minus_abs, 2)
-                                          + TMath::Power(sysError_xsection_bkg_minus_abs, 2)
-                                      );
-    totalError_xsection_plus_abs = sqrt(TMath::Power(statError_xsection_plus_abs, 2) 
-                                         + TMath::Power(sysError_xsection_plus_abs, 2)
-                                         + TMath::Power(sysError_xsection_bkg_plus_abs, 2)
-                                       );
-  }
-  else cout<<"Error in GetXsectionTotalErrors(): Wrong option for error calculation!"<<endl;*/
   double statError = GetXsectionStatisticalErrors(larCount, larBkg, 
 	                                 garCount, garBkg, 
                                    larQbeam, garQbeam);

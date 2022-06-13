@@ -21,7 +21,7 @@ public :
   bool Check_Neutron(ArtieData* evt);
   bool Check_Retrigger(ArtieData* evt);
   
-private:
+//private:
 	void Initialize();
 	void Finalize();
 	void LoadNeutronGate();
