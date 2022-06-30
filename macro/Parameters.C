@@ -68,12 +68,14 @@ void Parameters::Initialize() {
   fSystematicError_minus = sqrt(0.011*0.011 +  //overall beam instability
                               0.031*0.031 +  // filling period instability
                               0.013*0.013 + // effective target density
-                              0.038*0.038 +  // ice buildup
+                              0.024*0.024 +  // ice buildup
                               0.004*0.004);  // atmospheric pressure*/
                               
-  fSystematicError_plus = 0.013; // effective target density
+  fSystematicError_plus = 0.013;  // effective target density
                                
-  fSystematicError_minus = 0.013; // effective target density
+  fSystematicError_minus = sqrt(0.00014*0.00014 +  // filling period cut
+                              0.013*0.013 + // effective target density
+                              0.012*0.012); // ice buildup
                               
 }
 
@@ -329,6 +331,28 @@ TGraphErrors* Parameters::WintersXsec() {
 
 TGraphErrors* Parameters::GetWintersXsec() {
   return Instance()->WintersXsec();
+}
+
+TH1D* Parameters::LAr_120minRate() {
+  TFile *fLAr_120minRate = new TFile("../Background/LAr_120minRate.root");	
+  TH1D *hLAr_120minRate = new TH1D();
+  hLAr_120minRate = (TH1D*)fLAr_120minRate->Get("hist");
+  return hLAr_120minRate;
+}
+
+TH1D* Parameters::GetLAr_120minRate() {
+  return 	Instance()->LAr_120minRate();
+}
+
+TH1D* Parameters::Air_120minRate() {
+  TFile *fAir_120minRate = new TFile("../Background/Air_120minRate.root");	
+  TH1D *hAir_120minRate = new TH1D();
+  hAir_120minRate = (TH1D*)fAir_120minRate->Get("hist");
+  return hAir_120minRate;
+}
+
+TH1D* Parameters::GetAir_120minRate() {
+  return 	Instance()->Air_120minRate();
 }
 
 

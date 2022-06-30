@@ -65,20 +65,26 @@ TH1D *hTof_GAr_bkg = 0;
 TH1D *hTof_GAr_bkg_high = 0;
 TH1D *hTof_GAr_bkg_low = 0;
 
+// Beam stability measurements
+TH1D *hLAr_120minRate = 0;
+TH1D *hAir_120minRate = 0;
+double LAr_120minRate_median = 4.49E-5;
+double Air_120minRate_median = 8.33E-5;
+
 
 // TOF spectra
 TH1D *hTof_LAr = 0;
 TH1D *hTof_GAr = 0;
-TH1D *hTof_LAr_no_bkg = 0;
-TH1D *hTof_GAr_no_bkg = 0;
+TH1D *hTof_LAr_wo_bkg = 0;
+TH1D *hTof_GAr_wo_bkg = 0;
 
 // Transmission VS TOF (linear bin)
 TH1D* hTrans_vs_tof = 0; // with background
-TH1D* hTrans_vs_tof_no_bkg = 0; // without background
-TH1D* hTrans_vs_tof_no_bkg_bound1 = 0; // without background
-TH1D* hTrans_vs_tof_no_bkg_bound2 = 0; // without background
-TGraphAsymmErrors* grTrans_vs_energy_no_bkg = 0;
-TGraphAsymmErrors *grTrans_vs_energy_from_tof_no_bkg_total_error = 0;
+TH1D* hTrans_vs_tof_wo_bkg = 0; // without background
+TH1D* hTrans_vs_tof_wo_bkg_bound1 = 0; // without background
+TH1D* hTrans_vs_tof_wo_bkg_bound2 = 0; // without background
+TGraphAsymmErrors* grTrans_vs_energy_wo_bkg = 0;
+TGraphAsymmErrors *grTrans_vs_energy_from_tof_wo_bkg_total_error = 0;
 
 // Transmission from Winters', ENDF, ENDF_conv
 TH1D* hTrans_vs_tof_Winters = 0; 
@@ -92,48 +98,48 @@ TGraph *grTrans_vs_energy_ENDF_conv = 0;
 
 // Cross section VS TOF (linear bin)
 TH1D *hXsec_vs_tof = 0;
-TH1D *hXsec_vs_tof_no_bkg = 0;
+TH1D *hXsec_vs_tof_wo_bkg = 0;
 TGraphAsymmErrors *grXsec_vs_tof = 0;
-TGraphAsymmErrors *grXsec_vs_tof_no_bkg = 0;
-TGraphAsymmErrors *grXsec_vs_tof_no_bkg_total_error = 0;
+TGraphAsymmErrors *grXsec_vs_tof_wo_bkg = 0;
+TGraphAsymmErrors *grXsec_vs_tof_wo_bkg_total_error = 0;
 TGraphAsymmErrors *grXsec_vs_energy = 0;
-TGraphAsymmErrors *grXsec_vs_energy_no_bkg = 0; 
-TGraphAsymmErrors *grXsec_vs_energy_from_tof_no_bkg = 0;
-TGraphAsymmErrors *grXsec_vs_energy_from_tof_no_bkg_total_error = 0;
+TGraphAsymmErrors *grXsec_vs_energy_wo_bkg = 0; 
+TGraphAsymmErrors *grXsec_vs_energy_from_tof_wo_bkg = 0;
+TGraphAsymmErrors *grXsec_vs_energy_from_tof_wo_bkg_total_error = 0;
 
 // toy mc model
-TGraphAsymmErrors *grTrans_vs_energy_from_tof_no_bkg_mc_min = 0;
-TGraphAsymmErrors *grTrans_vs_energy_from_tof_no_bkg_mc_max = 0;
-TGraphAsymmErrors *grTrans_vs_energy_from_tof_no_bkg_mc_minus_1sigma = 0;
-TGraphAsymmErrors *grTrans_vs_energy_from_tof_no_bkg_mc_plus_1sigma = 0;
-TGraphAsymmErrors *grXsec_vs_energy_from_tof_no_bkg_mc_min = 0;
-TGraphAsymmErrors *grXsec_vs_energy_from_tof_no_bkg_mc_max = 0;
-TGraphAsymmErrors *grXsec_vs_energy_from_tof_no_bkg_mc_minus_1sigma = 0;
-TGraphAsymmErrors *grXsec_vs_energy_from_tof_no_bkg_mc_plus_1sigma = 0;
+TGraphAsymmErrors *grTrans_vs_energy_from_tof_wo_bkg_mc_min = 0;
+TGraphAsymmErrors *grTrans_vs_energy_from_tof_wo_bkg_mc_max = 0;
+TGraphAsymmErrors *grTrans_vs_energy_from_tof_wo_bkg_mc_minus_1sigma = 0;
+TGraphAsymmErrors *grTrans_vs_energy_from_tof_wo_bkg_mc_plus_1sigma = 0;
+TGraphAsymmErrors *grXsec_vs_energy_from_tof_wo_bkg_mc_min = 0;
+TGraphAsymmErrors *grXsec_vs_energy_from_tof_wo_bkg_mc_max = 0;
+TGraphAsymmErrors *grXsec_vs_energy_from_tof_wo_bkg_mc_minus_1sigma = 0;
+TGraphAsymmErrors *grXsec_vs_energy_from_tof_wo_bkg_mc_plus_1sigma = 0;
 
 // Energy spectra 
 TH1D *hEneLinearBin_LAr = 0;
 TH1D *hEneLinearBin_GAr = 0;
 TH1D *hEneLogBin_LAr = 0;
 TH1D *hEneLogBin_GAr = 0;
-TH1D *hEneLinearBin_LAr_no_bkg = 0;
-TH1D *hEneLinearBin_GAr_no_bkg = 0;
-TH1D *hEneLogBin_LAr_no_bkg = 0;
-TH1D *hEneLogBin_GAr_no_bkg = 0;
+TH1D *hEneLinearBin_LAr_wo_bkg = 0;
+TH1D *hEneLinearBin_GAr_wo_bkg = 0;
+TH1D *hEneLogBin_LAr_wo_bkg = 0;
+TH1D *hEneLogBin_GAr_wo_bkg = 0;
 
 // Cross-section VS energy
 TH1D* hTrans_vs_e_linearbin = 0;
 TH1D* hTrans_vs_e_logbin = 0;
-TH1D* hTrans_vs_e_logbin_no_bkg = 0;
+TH1D* hTrans_vs_e_logbin_wo_bkg = 0;
 
 TGraphAsymmErrors* grXsec_vs_e_linearbin = 0;
-TGraphAsymmErrors* grXsec_vs_e_linearbin_no_bkg = 0;
+TGraphAsymmErrors* grXsec_vs_e_linearbin_wo_bkg = 0;
 TH1D* hXsec_vs_e_logbin = 0;
-TH1D* hXsec_vs_e_logbin_no_bkg = 0;
+TH1D* hXsec_vs_e_logbin_wo_bkg = 0;
 TGraphAsymmErrors* grXsec_vs_e_logbin = 0;
-TGraphAsymmErrors* grXsec_vs_e_logbin_no_bkg = 0;
-TGraphAsymmErrors* grXsec_vs_e_logbin_no_bkg_convError = 0;
-TGraphAsymmErrors* grXsec_vs_e_logbin_no_bkg_convCorr = 0;
+TGraphAsymmErrors* grXsec_vs_e_logbin_wo_bkg = 0;
+TGraphAsymmErrors* grXsec_vs_e_logbin_wo_bkg_convError = 0;
+TGraphAsymmErrors* grXsec_vs_e_logbin_wo_bkg_convCorr = 0;
 
 // toy MC
 TH2D *hXsec_vs_tof_mc = 0;
@@ -248,7 +254,7 @@ void MergeFiles() {
 }
 
 void LoadParameters() {
-	//////////////////////////// Get cross-sections //////////////////////////////////////
+	//////////////////////////// Get cross-sections from pre-calculated database //////////////////////////////////////
   n_LAr = Parameters::Instance()->GetColumnDensity("Argon"); 	
   flightPath = Parameters::GetFlightPath();
 	tofoffset = Parameters::GetTofOffset();
@@ -298,16 +304,16 @@ void LoadParameters() {
 	hTrans_vs_tof->SetNameTitle("Trans_vs_tof","Transmission VS TOF (linear bin)");
 	hTrans_vs_tof->GetXaxis()->SetTitle("TOF [ns]");
 	hTrans_vs_tof->GetYaxis()->SetTitle("Transmission");
-	hTrans_vs_tof_no_bkg = (TH1D*)hTof_LAr->Clone();
-	hTrans_vs_tof_no_bkg->Reset();
-	hTrans_vs_tof_no_bkg->SetNameTitle("Trans_vs_tof_no_bkg","Transmission_no_bkg");
-	hTrans_vs_tof_no_bkg->GetXaxis()->SetTitle("TOF [ns]");
-	hTrans_vs_tof_no_bkg->GetYaxis()->SetTitle("Transmission");
+	hTrans_vs_tof_wo_bkg = (TH1D*)hTof_LAr->Clone();
+	hTrans_vs_tof_wo_bkg->Reset();
+	hTrans_vs_tof_wo_bkg->SetNameTitle("Trans_vs_tof_wo_bkg","Transmission_wo_bkg");
+	hTrans_vs_tof_wo_bkg->GetXaxis()->SetTitle("TOF [ns]");
+	hTrans_vs_tof_wo_bkg->GetYaxis()->SetTitle("Transmission");
 	
-	hTrans_vs_tof_no_bkg_bound1 = (TH1D*)hTrans_vs_tof_no_bkg->Clone();
-	hTrans_vs_tof_no_bkg_bound1->SetNameTitle("Trans_vs_tof_bound1","Transmission VS TOF (linear bin)");
-	hTrans_vs_tof_no_bkg_bound2 = (TH1D*)hTrans_vs_tof_no_bkg->Clone();
-	hTrans_vs_tof_no_bkg_bound2->SetNameTitle("Trans_vs_tof_bound2","Transmission VS TOF (linear bin)");
+	hTrans_vs_tof_wo_bkg_bound1 = (TH1D*)hTrans_vs_tof_wo_bkg->Clone();
+	hTrans_vs_tof_wo_bkg_bound1->SetNameTitle("Trans_vs_tof_bound1","Transmission VS TOF (linear bin)");
+	hTrans_vs_tof_wo_bkg_bound2 = (TH1D*)hTrans_vs_tof_wo_bkg->Clone();
+	hTrans_vs_tof_wo_bkg_bound2->SetNameTitle("Trans_vs_tof_bound2","Transmission VS TOF (linear bin)");
 	
 	
 	/////////////////////////// Tranmission VS TOF (Winters, ENDF, ENDF_conv) //////////////////////////
@@ -332,18 +338,18 @@ void LoadParameters() {
 	grXsec_vs_tof->SetTitle("Cross-section");
 	grXsec_vs_tof->GetXaxis()->SetTitle("TOF [ns]");
 	grXsec_vs_tof->GetYaxis()->SetTitle("#sigma_{tot} [barn]");
-	hXsec_vs_tof_no_bkg = (TH1D*)hTof_LAr->Clone(); // without bkg
-	hXsec_vs_tof_no_bkg->Reset();
-	grXsec_vs_tof_no_bkg = new TGraphAsymmErrors(hTof_LAr->GetNbinsX());
-	grXsec_vs_tof_no_bkg->SetName("xsec_vs_tof_no_bkg");
-	grXsec_vs_tof_no_bkg->SetTitle("Cross-section_vs_TOF_no_bkg");
-	grXsec_vs_tof_no_bkg->GetXaxis()->SetTitle("TOF [ns]");
-	grXsec_vs_tof_no_bkg->GetYaxis()->SetTitle("#sigma_{tot} [barn]");  
-	grXsec_vs_tof_no_bkg_total_error = new TGraphAsymmErrors(hTof_LAr->GetNbinsX());
-	grXsec_vs_tof_no_bkg_total_error->SetName("xsec_vs_tof_no_bkg_total_error");
-	grXsec_vs_tof_no_bkg_total_error->SetTitle("Cross-section_vs_TOF_no_bkg_total_error");
-	grXsec_vs_tof_no_bkg_total_error->GetXaxis()->SetTitle("TOF [ns]");
-	grXsec_vs_tof_no_bkg_total_error->GetYaxis()->SetTitle("#sigma_{tot} [barn]"); 
+	hXsec_vs_tof_wo_bkg = (TH1D*)hTof_LAr->Clone(); // without bkg
+	hXsec_vs_tof_wo_bkg->Reset();
+	grXsec_vs_tof_wo_bkg = new TGraphAsymmErrors(hTof_LAr->GetNbinsX());
+	grXsec_vs_tof_wo_bkg->SetName("xsec_vs_tof_wo_bkg");
+	grXsec_vs_tof_wo_bkg->SetTitle("Cross-section_vs_TOF_wo_bkg");
+	grXsec_vs_tof_wo_bkg->GetXaxis()->SetTitle("TOF [ns]");
+	grXsec_vs_tof_wo_bkg->GetYaxis()->SetTitle("#sigma_{tot} [barn]");  
+	grXsec_vs_tof_wo_bkg_total_error = new TGraphAsymmErrors(hTof_LAr->GetNbinsX());
+	grXsec_vs_tof_wo_bkg_total_error->SetName("xsec_vs_tof_wo_bkg_total_error");
+	grXsec_vs_tof_wo_bkg_total_error->SetTitle("Cross-section_vs_TOF_wo_bkg_total_error");
+	grXsec_vs_tof_wo_bkg_total_error->GetXaxis()->SetTitle("TOF [ns]");
+	grXsec_vs_tof_wo_bkg_total_error->GetYaxis()->SetTitle("#sigma_{tot} [barn]"); 
 	
 	// Cross-section VS TOF (linear bin)
 	hXsec_vs_tof_mc = new TH2D("xsec_vs_tof_mc", "xsec_vs_tof_mc", hXsec_vs_tof->GetNbinsX(), 0, 1e7, 100, 0, 100); 
@@ -354,11 +360,11 @@ void LoadParameters() {
 	grXsec_vs_energy->SetTitle("Cross-section_vs_energy_from_tof");
 	grXsec_vs_energy->GetXaxis()->SetTitle("Energy [eV]");
 	grXsec_vs_energy->GetYaxis()->SetTitle("#sigma_{tot} [barn]");
-	grXsec_vs_energy_no_bkg = new TGraphAsymmErrors();
-	grXsec_vs_energy_no_bkg->SetName("xsec_vs_energy_from_tof_no_bkg");
-	grXsec_vs_energy_no_bkg->SetTitle("Cross-section_vs_energy_from_tof_no_bkg");
-	grXsec_vs_energy_no_bkg->GetXaxis()->SetTitle("Energy [eV]");
-	grXsec_vs_energy_no_bkg->GetYaxis()->SetTitle("#sigma_{tot} [barn]");
+	grXsec_vs_energy_wo_bkg = new TGraphAsymmErrors();
+	grXsec_vs_energy_wo_bkg->SetName("xsec_vs_energy_from_tof_wo_bkg");
+	grXsec_vs_energy_wo_bkg->SetTitle("Cross-section_vs_energy_from_tof_wo_bkg");
+	grXsec_vs_energy_wo_bkg->GetXaxis()->SetTitle("Energy [eV]");
+	grXsec_vs_energy_wo_bkg->GetYaxis()->SetTitle("#sigma_{tot} [barn]");
 	
 	////////////////////////// Get energy histograms from files  ////////////////////////////
   hEneLinearBin_LAr = (TH1D*)fLArInput->Get("LAr_energy_linearbin");
@@ -382,26 +388,26 @@ void LoadParameters() {
   
   
   ////////////////////////// Book background histograms ///////////////////////////////////
-  hEneLinearBin_LAr_no_bkg = (TH1D*)hEneLinearBin_LAr->Clone(); hEneLinearBin_LAr_no_bkg->Reset();
-  hEneLinearBin_LAr_no_bkg->SetNameTitle("LAr_no_bkg_linearbin", "LAr_no_bkg_linearbin");
-  hEneLinearBin_GAr_no_bkg = (TH1D*)hEneLinearBin_LAr->Clone(); hEneLinearBin_GAr_no_bkg->Reset();
-  hEneLinearBin_GAr_no_bkg->SetNameTitle("GAr_no_bkg_linearbin", "GAr_no_bkg_linearbin");
-  hEneLogBin_LAr_no_bkg = (TH1D*)hEneLogBin_LAr->Clone(); hEneLogBin_LAr_no_bkg->Reset();
-  hEneLogBin_LAr_no_bkg->SetNameTitle("LAr_no_bkg_logbin", "LAr_no_bkg_logbin");
-  hEneLogBin_GAr_no_bkg = (TH1D*)hEneLogBin_LAr->Clone(); hEneLogBin_GAr_no_bkg->Reset();
-  hEneLogBin_GAr_no_bkg->SetNameTitle("GAr_no_bkg_logbin", "GAr_no_bkg_logbin");
+  hEneLinearBin_LAr_wo_bkg = (TH1D*)hEneLinearBin_LAr->Clone(); hEneLinearBin_LAr_wo_bkg->Reset();
+  hEneLinearBin_LAr_wo_bkg->SetNameTitle("LAr_wo_bkg_linearbin", "LAr_wo_bkg_linearbin");
+  hEneLinearBin_GAr_wo_bkg = (TH1D*)hEneLinearBin_LAr->Clone(); hEneLinearBin_GAr_wo_bkg->Reset();
+  hEneLinearBin_GAr_wo_bkg->SetNameTitle("GAr_wo_bkg_linearbin", "GAr_wo_bkg_linearbin");
+  hEneLogBin_LAr_wo_bkg = (TH1D*)hEneLogBin_LAr->Clone(); hEneLogBin_LAr_wo_bkg->Reset();
+  hEneLogBin_LAr_wo_bkg->SetNameTitle("LAr_wo_bkg_logbin", "LAr_wo_bkg_logbin");
+  hEneLogBin_GAr_wo_bkg = (TH1D*)hEneLogBin_LAr->Clone(); hEneLogBin_GAr_wo_bkg->Reset();
+  hEneLogBin_GAr_wo_bkg->SetNameTitle("GAr_wo_bkg_logbin", "GAr_wo_bkg_logbin");
   hEneLogBin_LAr_bkg = (TH1D*)hEneLogBin_LAr->Clone(); hEneLogBin_LAr_bkg->Reset();
   hEneLogBin_LAr_bkg->SetNameTitle("LAr_bkg_logbin", "LAr_bkg_logbin");
-  hEneLogBin_GAr_bkg = (TH1D*)hEneLogBin_LAr->Clone(); hEneLogBin_GAr_no_bkg->Reset();
+  hEneLogBin_GAr_bkg = (TH1D*)hEneLogBin_LAr->Clone(); hEneLogBin_GAr_wo_bkg->Reset();
   hEneLogBin_GAr_bkg->SetNameTitle("GAr_bkg_logbin", "GAr_bkg_logbin");
   
-  hTof_LAr_no_bkg = (TH1D*)hTof_LAr->Clone(); hTof_LAr_no_bkg->Reset();
-  hTof_LAr_no_bkg->SetNameTitle("LAr_no_bkg_tof", "LAr_no_bkg_tof");
-  hTof_GAr_no_bkg = (TH1D*)hTof_LAr->Clone(); hTof_GAr_no_bkg->Reset();
-  hTof_GAr_no_bkg->SetNameTitle("GAr_no_bkg_tof", "GAr_no_bkg_tof");
+  hTof_LAr_wo_bkg = (TH1D*)hTof_LAr->Clone(); hTof_LAr_wo_bkg->Reset();
+  hTof_LAr_wo_bkg->SetNameTitle("LAr_wo_bkg_tof", "LAr_wo_bkg_tof");
+  hTof_GAr_wo_bkg = (TH1D*)hTof_LAr->Clone(); hTof_GAr_wo_bkg->Reset();
+  hTof_GAr_wo_bkg->SetNameTitle("GAr_wo_bkg_tof", "GAr_wo_bkg_tof");
   hTof_LAr_bkg = (TH1D*)hTof_LAr->Clone(); hTof_LAr_bkg->Reset();
   hTof_LAr_bkg->SetNameTitle("LAr_bkg_tof", "LAr_bkg_tof");
-  hTof_GAr_bkg = (TH1D*)hTof_LAr->Clone(); hTof_GAr_no_bkg->Reset();
+  hTof_GAr_bkg = (TH1D*)hTof_LAr->Clone(); hTof_GAr_wo_bkg->Reset();
   hTof_GAr_bkg->SetNameTitle("GAr_bkg_tof", "GAr_bkg_tof");
   
   
@@ -416,11 +422,11 @@ void LoadParameters() {
 	hTrans_vs_e_logbin->SetNameTitle("Trans_vs_e_logbin","Transmission(log bin)");
 	hTrans_vs_e_logbin->GetXaxis()->SetTitle("Energy [eV]");
 	hTrans_vs_e_logbin->GetYaxis()->SetTitle("Transmission");
-	hTrans_vs_e_logbin_no_bkg = (TH1D*)hEneLogBin_LAr->Clone();
-	hTrans_vs_e_logbin_no_bkg->Reset();
-	hTrans_vs_e_logbin_no_bkg->SetNameTitle("Trans_vs_e_logbin_no_bkg","Transmission(log bin)");
-	hTrans_vs_e_logbin_no_bkg->GetXaxis()->SetTitle("Energy [eV]");
-	hTrans_vs_e_logbin_no_bkg->GetYaxis()->SetTitle("Transmission");
+	hTrans_vs_e_logbin_wo_bkg = (TH1D*)hEneLogBin_LAr->Clone();
+	hTrans_vs_e_logbin_wo_bkg->Reset();
+	hTrans_vs_e_logbin_wo_bkg->SetNameTitle("Trans_vs_e_logbin_wo_bkg","Transmission(log bin)");
+	hTrans_vs_e_logbin_wo_bkg->GetXaxis()->SetTitle("Energy [eV]");
+	hTrans_vs_e_logbin_wo_bkg->GetYaxis()->SetTitle("Transmission");
 	
 	/////////////////////////// Cross-section vs energy ///////////////////////////////////		
 	//hXsec_vs_e_linearbin = (TH1D*)hEneLinearBin_LAr->Clone();
@@ -430,24 +436,24 @@ void LoadParameters() {
 	grXsec_vs_e_linearbin->SetTitle("Cross-section (linear bin)");          
 	grXsec_vs_e_linearbin->GetXaxis()->SetTitle("Energy [eV]");
 	grXsec_vs_e_linearbin->GetYaxis()->SetTitle("#sigma_{tot} [barn]");   
-	//grXsec_vs_e_linearbin_no_bkg = (TH1D*)hEneLinearBin_LAr->Clone();
-	//grXsec_vs_e_linearbin_no_bkg->Reset();
-	grXsec_vs_e_linearbin_no_bkg = new TGraphAsymmErrors();
-	grXsec_vs_e_linearbin_no_bkg->SetName("xsec_vs_e_linearbin_no_bkg"); 
-	grXsec_vs_e_linearbin_no_bkg->SetTitle("Cross-section (linear bin)");
-	grXsec_vs_e_linearbin_no_bkg->GetXaxis()->SetTitle("Energy [eV]");
-	grXsec_vs_e_linearbin_no_bkg->GetYaxis()->SetTitle("#sigma_{tot} [barn]");  
+	//grXsec_vs_e_linearbin_wo_bkg = (TH1D*)hEneLinearBin_LAr->Clone();
+	//grXsec_vs_e_linearbin_wo_bkg->Reset();
+	grXsec_vs_e_linearbin_wo_bkg = new TGraphAsymmErrors();
+	grXsec_vs_e_linearbin_wo_bkg->SetName("xsec_vs_e_linearbin_wo_bkg"); 
+	grXsec_vs_e_linearbin_wo_bkg->SetTitle("Cross-section (linear bin)");
+	grXsec_vs_e_linearbin_wo_bkg->GetXaxis()->SetTitle("Energy [eV]");
+	grXsec_vs_e_linearbin_wo_bkg->GetYaxis()->SetTitle("#sigma_{tot} [barn]");  
 	
 	hXsec_vs_e_logbin = (TH1D*)hEneLogBin_LAr->Clone();
 	hXsec_vs_e_logbin->Reset();
 	hXsec_vs_e_logbin->SetNameTitle("xsec_vs_e_logbin","Cross-section (log bin)");
 	hXsec_vs_e_logbin->GetXaxis()->SetTitle("Energy [eV]");
 	hXsec_vs_e_logbin->GetYaxis()->SetTitle("#sigma_{tot} [barn]");
-	hXsec_vs_e_logbin_no_bkg = (TH1D*)hEneLogBin_LAr->Clone();
-	hXsec_vs_e_logbin_no_bkg->Reset();
-	hXsec_vs_e_logbin_no_bkg->SetNameTitle("xsec_vs_e_logbin_no_bkg","Cross-section after bkg subtraction (log bin)");
-	hXsec_vs_e_logbin_no_bkg->GetXaxis()->SetTitle("Energy [eV]");
-	hXsec_vs_e_logbin_no_bkg->GetYaxis()->SetTitle("#sigma_{tot} [barn]");
+	hXsec_vs_e_logbin_wo_bkg = (TH1D*)hEneLogBin_LAr->Clone();
+	hXsec_vs_e_logbin_wo_bkg->Reset();
+	hXsec_vs_e_logbin_wo_bkg->SetNameTitle("xsec_vs_e_logbin_wo_bkg","Cross-section after bkg subtraction (log bin)");
+	hXsec_vs_e_logbin_wo_bkg->GetXaxis()->SetTitle("Energy [eV]");
+	hXsec_vs_e_logbin_wo_bkg->GetYaxis()->SetTitle("#sigma_{tot} [barn]");
   
   TFile* fLAr_bkg = new TFile("../Background/ARTIE_Backgrounds.root", "read");  
 //  TFile* fGAr_bkg = new TFile("../Background/ARTIE_Background_GAr_flat.root", "read"); 
@@ -493,15 +499,20 @@ void LoadParameters() {
   	grlarbkgCount_tof_high->SetPointY(i, grlarbkgCount_tof_high->GetPointY(i)*LAr_bkg_scale);
   	grlarbkgCount_tof_low->SetPointY(i, grlarbkgCount_tof_low->GetPointY(i)*LAr_bkg_scale);
   }
+  
+  // Get pre-analyzd beam stability histograms
+  hLAr_120minRate = Parameters::GetLAr_120minRate();
+  hAir_120minRate = Parameters::GetAir_120minRate();
+  
 }
 	
 void Analyze() {
 	double tof, energy, binwidth, binLow, binHigh;
 	double energyError_minus, energyError_plus;
 	double larCount, garCount, larError, garError;
-	double larCount_no_bkg, larCount_no_bkg_Error, garCount_no_bkg, garCount_no_bkg_Error;
-	double larCount_no_bkg_bound1, larCount_no_bkg_bound2;
-	double garCount_no_bkg_bound1, garCount_no_bkg_bound2;
+	double larCount_wo_bkg, larCount_wo_bkg_Error, garCount_wo_bkg, garCount_wo_bkg_Error;
+	double larCount_wo_bkg_bound1, larCount_wo_bkg_bound2;
+	double garCount_wo_bkg_bound1, garCount_wo_bkg_bound2;
 	double transCoeff, transCoeff_bound1, transCoeff_bound2;
 	double transCoeffError, transCoeff_high, transCoeff_low;
 	double larbkgCount, larbkgCount_high, larbkgCount_low, garbkgCount, garbkgCount_high, garbkgCount_low;
@@ -541,12 +552,12 @@ void Analyze() {
   std::vector<double> vec_trans_tof_mc_min, vec_trans_tof_mc_max, vec_trans_tof_mc_minus_1sigma, vec_trans_tof_mc_plus_1sigma;
   std::vector<double> vec_xsec_tof_mc_min, vec_xsec_tof_mc_max, vec_xsec_tof_mc_minus_1sigma, vec_xsec_tof_mc_plus_1sigma;
   	
-  for(int i=0; i<=hTof_LAr_no_bkg->GetNbinsX(); i++) {
-  	binwidth = hTof_LAr_no_bkg->GetBinWidth(i+1);
-    binLow =  hTof_LAr_no_bkg->GetBinLowEdge(i+1);
+  for(int i=0; i<=hTof_LAr_wo_bkg->GetNbinsX(); i++) {
+  	binwidth = hTof_LAr_wo_bkg->GetBinWidth(i+1);
+    binLow =  hTof_LAr_wo_bkg->GetBinLowEdge(i+1);
   	binHigh = binLow + binwidth;
   	
-  	tof = hTof_LAr_no_bkg->GetBinCenter(i+1);
+  	tof = hTof_LAr_wo_bkg->GetBinCenter(i+1);
   	energy = Parameters::GetEnergyFromTOF(flightPath, tof*1e-3, tofoffset)*1000;
   	double energyLow = Parameters::GetEnergyFromTOF(flightPath, binHigh*1e-3, tofoffset)*1000;
   	double energyHigh = Parameters::GetEnergyFromTOF(flightPath, binLow*1e-3, tofoffset)*1000;
@@ -581,19 +592,19 @@ void Analyze() {
   	// nominal cross section
   	if(larCount < larbkgCount) larbkgCount = larCount-eps;
   	if(garCount < garbkgCount) garbkgCount = garCount-eps;
-  	larCount_no_bkg = larCount - larbkgCount;	
-  	garCount_no_bkg = garCount - garbkgCount;	
+  	larCount_wo_bkg = larCount - larbkgCount;	
+  	garCount_wo_bkg = garCount - garbkgCount;	
   	
   	//cout<<tof<<", "<<larCount<<", "<<larbkgCount<<", "<<garCount<<", "<<garbkgCount<<endl; 
-  	hTof_LAr_no_bkg->SetBinContent(i+1, larCount_no_bkg);  
-    hTof_GAr_no_bkg->SetBinContent(i+1, garCount_no_bkg);  
+  	hTof_LAr_wo_bkg->SetBinContent(i+1, larCount_wo_bkg);  
+    hTof_GAr_wo_bkg->SetBinContent(i+1, garCount_wo_bkg);  
     hTof_LAr_bkg->SetBinContent(i+1, larbkgCount);  
     hTof_GAr_bkg->SetBinContent(i+1, garbkgCount); 
     
-    if(garCount_no_bkg>0.) {
-    	transCoeff = larCount_no_bkg*1.0/garCount_no_bkg*(qbeamtot_gar*1.0/qbeamtot_lar);
-      hTrans_vs_tof_no_bkg->SetBinContent(i+1, transCoeff);
-      hTrans_vs_tof_no_bkg->SetBinError(i+1, transCoeffError);
+    if(garCount_wo_bkg>0.) {
+    	transCoeff = larCount_wo_bkg*1.0/garCount_wo_bkg*(qbeamtot_gar*1.0/qbeamtot_lar);
+      hTrans_vs_tof_wo_bkg->SetBinContent(i+1, transCoeff);
+      hTrans_vs_tof_wo_bkg->SetBinError(i+1, transCoeffError);
     }
     if(transCoeff>0.) {
       xsec = (-1.0*log(transCoeff))/n_LAr; 
@@ -607,24 +618,26 @@ void Analyze() {
   	                                  qbeamtot_lar, qbeamtot_gar);
     	
     if(tof<1e7 && xsec>0 && xsec<9999) {
-    	grXsec_vs_tof_no_bkg->SetPoint(i, tof, xsec);
-    	grXsec_vs_tof_no_bkg->SetPointError(i, 0, 0, statError_tof, statError_tof);
+    	grXsec_vs_tof_wo_bkg->SetPoint(i, tof, xsec);
+    	grXsec_vs_tof_wo_bkg->SetPointError(i, 0, 0, statError_tof, statError_tof);
     }
     
-    hXsec_vs_tof_no_bkg->SetBinContent(i+1,xsec);
-    hXsec_vs_tof_no_bkg->SetBinError(i+1, statError_tof);
+    hXsec_vs_tof_wo_bkg->SetBinContent(i+1,xsec);
+    hXsec_vs_tof_wo_bkg->SetBinError(i+1, statError_tof);
     
-    // use MC toy model to estimate the systematic errors\
+    // use MC toy model to estimate the systematic error
     
     std::vector<double> vec_transCoeff_mc;
     double larCount_mc, garCount_mc, larbkgCount_mc, garbkgCount_mc, qbeamtot_lar_mc, qbeamtot_gar_mc;
-    double larCount_no_bkg_mc, garCount_no_bkg_mc, transCoeff_mc;
+    double larCount_wo_bkg_mc, garCount_wo_bkg_mc, transCoeff_mc;
     for(int i=0;i<1000;i++) {
     	larCount_mc = larCount;
     	garCount_mc = garCount;
     	
+    	// generate random background counts
       larbkgCount_mc = rand3.Gaus(larbkgCount, TMath::Max(larbkgCount-larbkgCount_low, larbkgCount_high-larbkgCount));
-      garbkgCount_mc = rand3.Uniform(garbkgCount_low, garbkgCount_high);
+//      garbkgCount_mc = rand3.Uniform(garbkgCount_low, garbkgCount_high);
+      garbkgCount_mc = rand3.Gaus(garbkgCount, TMath::Max(garbkgCount-garbkgCount_low, garbkgCount_high-garbkgCount));
       //qbeamtot_lar_mc = rand3.Gaus(qbeamtot_lar, sqrt(qbeamtot_lar));
       //qbeamtot_gar_mc = rand3.Gaus(qbeamtot_gar, sqrt(qbeamtot_gar));
       qbeamtot_lar_mc = qbeamtot_lar;
@@ -632,36 +645,48 @@ void Analyze() {
     
     	if(larCount_mc < larbkgCount_mc) larbkgCount_mc = larCount_mc-eps;
     	if(garCount_mc < garbkgCount_mc) garbkgCount_mc = garCount_mc-eps;
-    	larCount_no_bkg_mc = larCount_mc - larbkgCount_mc;	
-    	garCount_no_bkg_mc = garCount_mc - garbkgCount_mc;	
+    		
+    	// apply background subtraction
+    	larCount_wo_bkg_mc = larCount_mc - larbkgCount_mc;	
+    	garCount_wo_bkg_mc = garCount_mc - garbkgCount_mc;	
     	
     	// add 1.15% beam stability uncertainty to liquid argon counts
-    	//larCount_no_bkg_mc = rand3.Gaus(larCount_no_bkg_mc, larCount_no_bkg_mc*0.0115);
+    	//larCount_wo_bkg_mc = rand3.Gaus(larCount_wo_bkg_mc, larCount_wo_bkg_mc*0.0115);
     	
-    	double larCount_no_bkg_mc_sysError_plus=0, larCount_no_bkg_mc_sysError_minus=0;
-    	// 1.15% beam stability uncertainty to liquid argon counts
-    	double larCount_mc_sysError_beam = larCount_no_bkg_mc * 0.0115;
-    	// one-sided 1% liquid filling uncertainty on liquid argon counts
-    	double larCount_mc_sysError_fill = larCount_no_bkg_mc * 0.00;
-    	// one-sided 3.8% maximum reduction on liquid argon counts due to ice buildup
-    	double larCount_mc_sysError_ice = larCount_no_bkg_mc * 0.038;
-    	// atmospheric pressure uncertainty is included by beam stability
+    	double larCount_wo_bkg_mc_sysError_plus=0, larCount_wo_bkg_mc_sysError_minus=0;
+//    	// 1.15% beam stability uncertainty to liquid argon counts
+//    	double larCount_mc_sysError_beam = larCount_wo_bkg_mc * 0.0115;   	
+//    	// one-sided 1% liquid filling uncertainty on liquid argon counts
+//    	double larCount_mc_sysError_fill = larCount_wo_bkg_mc * 0.01;
+//    	// one-sided 3.8% maximum reduction on liquid argon counts due to ice buildup
+//    	double larCount_mc_sysError_ice = larCount_wo_bkg_mc * 0.038;
+//    	
+//    	larCount_wo_bkg_mc_sysError_plus = sqrt(TMath::Power(larCount_mc_sysError_beam, 2)
+//    		                                      + TMath::Power(larCount_mc_sysError_ice, 2)
+//    	                                       );
+//    	larCount_wo_bkg_mc_sysError_minus = sqrt(TMath::Power(larCount_mc_sysError_beam, 2)
+//    	                                     );
+// 	                                     
+//    	if(rand3.Uniform()<=0.5) larCount_wo_bkg_mc -= TMath::Abs(rand3.Gaus(0, larCount_wo_bkg_mc_sysError_minus));
+//    	else larCount_wo_bkg_mc += TMath::Abs(rand3.Gaus(0, larCount_wo_bkg_mc_sysError_plus));
+//    	
+//    	// add 3.19% beam stability uncertainty to gaseous argon counts
+//    	garCount_wo_bkg_mc = rand3.Gaus(garCount_wo_bkg_mc, garCount_wo_bkg_mc*0.0319);
+    	   	
+    	// add beam instability uncertainty to LAr counts (use Tyler's rate histobrams)
+    	double LAr_120minRate_Error_Frac = (hLAr_120minRate->GetRandom() - LAr_120minRate_median)/LAr_120minRate_median;
+    	larCount_wo_bkg_mc = larCount_wo_bkg_mc*(1+LAr_120minRate_Error_Frac);
     	
-    	larCount_no_bkg_mc_sysError_plus = sqrt(TMath::Power(larCount_mc_sysError_beam, 2)
-    		                                      + TMath::Power(larCount_mc_sysError_fill, 2)
-    		                                      + TMath::Power(larCount_mc_sysError_ice, 2)
-    	                                       );
-    	larCount_no_bkg_mc_sysError_minus = sqrt(TMath::Power(larCount_mc_sysError_beam, 2)
-    		                                      );
-    	if(rand3.Uniform()<=0.5) larCount_no_bkg_mc -= TMath::Abs(rand3.Gaus(0, larCount_no_bkg_mc_sysError_minus));
-    	else larCount_no_bkg_mc += TMath::Abs(rand3.Gaus(0, larCount_no_bkg_mc_sysError_plus));
+    	// add beam instability uncertainty to GAr counts (use Tyler's rate histobrams)
+    	double Air_120minRate_Error_Frac = (hAir_120minRate->GetRandom() - Air_120minRate_median)/Air_120minRate_median;
+    	garCount_wo_bkg_mc = garCount_wo_bkg_mc*(1+Air_120minRate_Error_Frac);
     	
-    	// add 3.19% beam stability uncertainty to gaseous argon counts
-    	garCount_no_bkg_mc = rand3.Gaus(garCount_no_bkg_mc, garCount_no_bkg_mc*0.0319);
-    	
-    	transCoeff_mc = larCount_no_bkg_mc*1.0/garCount_no_bkg_mc*(qbeamtot_gar_mc*1.0/qbeamtot_lar_mc);
+    	// calculate transmission
+    	transCoeff_mc = larCount_wo_bkg_mc*1.0/garCount_wo_bkg_mc*(qbeamtot_gar_mc*1.0/qbeamtot_lar_mc);
     	vec_transCoeff_mc.push_back(transCoeff_mc);
     }
+    
+    // determine bounds at 16% and 84% percentiles
     int n = vec_transCoeff_mc.size();
     std::sort(vec_transCoeff_mc.begin(),vec_transCoeff_mc.end());
     double transCoeff_mc_min = TMath::Max(eps, vec_transCoeff_mc.at(0)); 
@@ -680,49 +705,13 @@ void Analyze() {
       cout<<energy<<", "<<xsec<<", "<<xsec_mc_minus_1sigma<<", "<<xsec_mc_plus_1sigma<<endl;
     }
     
-    // cross section bound 1 (cross section upper bound)
-    
-    if(larCount < larbkgCount_high) larbkgCount_high = larCount-eps;
-  	if(garCount < garbkgCount_low) garbkgCount_low = garCount-eps;
-    
-    larCount_no_bkg_bound1 = larCount - larbkgCount_high;
-    garCount_no_bkg_bound1 = garCount - garbkgCount_low;	
-    if(garCount_no_bkg_bound1>0.) {
-      transCoeff_bound1 = larCount_no_bkg_bound1*1.0/garCount_no_bkg_bound1*(qbeamtot_gar*1.0/qbeamtot_lar);
-      hTrans_vs_tof_no_bkg_bound1->SetBinContent(i+1, transCoeff_bound1);
-    }
-//    if(transCoeff_bound1>0.0) {
-//      xsec_bound1 = (-1.0*log(transCoeff_bound1))/n_LAr;
-//      if(energy>70e3&&energy<85e3) cout<<"upper bound: "<<energy<<", "<<larCount/qbeamtot_lar*qbeamtot_gar<<", "<<larbkgCount_high/qbeamtot_lar*qbeamtot_gar<<", "<<garCount<<", "<<garbkgCount_low<<endl;
-//    }
-    else xsec_bound1 = 9999;
-    
-    // cross section bound 2 (cross section lower bound)
-    if(larCount < larbkgCount_low) larbkgCount_low = larCount-eps;
-  	if(garCount < garbkgCount_high) garbkgCount_high = garCount-eps;
-    larCount_no_bkg_bound2 = larCount - larbkgCount_low;	
-    garCount_no_bkg_bound2 = garCount - garbkgCount_high;
-    if(garCount_no_bkg_bound2>0.) {
-      transCoeff_bound2 = larCount_no_bkg_bound2*1.0/garCount_no_bkg_bound2*(qbeamtot_gar*1.0/qbeamtot_lar);
-      hTrans_vs_tof_no_bkg_bound2->SetBinContent(i+1, transCoeff_bound2);
-    }
-//    if(transCoeff_bound2>0.0) {
-//      xsec_bound2 = (-1.0*log(transCoeff_bound2))/n_LAr;
-//      if(energy>70e3&&energy<85e3) cout<<"lower bound: "<<energy<<", "<<larCount/qbeamtot_lar*qbeamtot_gar<<", "<<larbkgCount_low/qbeamtot_lar*qbeamtot_gar<<", "<<garCount<<", "<<garbkgCount_high<<endl;
-//    }
-    else xsec_bound2 = 9999;
-    	
-    xsec_low = xsec_bound2;
-    xsec_high = xsec_bound1;
-    
+    // this functions isn't working correctly
     std::vector<double> transErrors = GetTransmissionTotalErrors(larCount, larbkgCount, larbkgCount_low, larbkgCount_high,
                                                      garCount, garbkgCount, garbkgCount_low, garbkgCount_high,
   	                                                 qbeamtot_lar, qbeamtot_gar,
-  	                                                 xsec, xsec_low, xsec_high,"normal");
-    //if(energy>45e3&&energy<65e3) cout<<transCoeff<<", "<<transCoeff_bound2<<", "<<transCoeff_bound1
-    //    <<", "<<transCoeff*(1+transErrors.at(1))<<", "<<transCoeff*(1-transErrors.at(0))<<endl;	
-  	
-    // Get total error
+  	                                                 xsec, xsec_mc_minus_1sigma, xsec_mc_plus_1sigma,"conservative");
+    
+    // Get cross section total error
 //  	std::vector<double> totalErrors_tof = GetXsectionTotalErrors(larCount, larbkgCount, larbkgCount_low, larbkgCount_high,
 //                                                     garCount, garbkgCount, garbkgCount_low, garbkgCount_high,
 //  	                                                 qbeamtot_lar, qbeamtot_gar,
@@ -734,8 +723,8 @@ void Analyze() {
   	                                                 xsec, xsec_mc_minus_1sigma, xsec_mc_plus_1sigma,"conservative");
 
     if(tof<1e7 && xsec>0 && xsec<9999) {
-    	grXsec_vs_tof_no_bkg_total_error->SetPoint(i, tof, xsec);
-    	grXsec_vs_tof_no_bkg_total_error->SetPointError(i, 0, 0, totalErrors_tof.at(0), totalErrors_tof.at(1));
+    	grXsec_vs_tof_wo_bkg_total_error->SetPoint(i, tof, xsec);
+    	grXsec_vs_tof_wo_bkg_total_error->SetPointError(i, 0, 0, totalErrors_tof.at(0), totalErrors_tof.at(1));
     }
     
     if(tof<1e7 && xsec>0 && xsec<9999) {
@@ -748,8 +737,10 @@ void Analyze() {
       vec_xsec_tof_total_Error_minus.push_back(totalErrors_tof.at(0));
       vec_xsec_tof_total_Error_plus.push_back(totalErrors_tof.at(1));
       vec_trans_tof.push_back(transCoeff);
-      vec_trans_tof_total_Error_minus.push_back(totalErrors_tof.at(1)*n_LAr*transCoeff);
-      vec_trans_tof_total_Error_plus.push_back(totalErrors_tof.at(0)*n_LAr*transCoeff);
+//      vec_trans_tof_total_Error_minus.push_back(totalErrors_tof.at(1)*n_LAr*transCoeff);
+//      vec_trans_tof_total_Error_plus.push_back(totalErrors_tof.at(0)*n_LAr*transCoeff);
+      vec_trans_tof_total_Error_minus.push_back(transCoeff-transCoeff_mc_minus_1sigma);
+      vec_trans_tof_total_Error_plus.push_back(transCoeff_mc_plus_1sigma-transCoeff);
       
       vec_trans_tof_mc_min.push_back(transCoeff_mc_min);
       vec_trans_tof_mc_max.push_back(transCoeff_mc_max);
@@ -762,64 +753,64 @@ void Analyze() {
     }
     
   }
-  fOutput->cd(); hTrans_vs_tof_no_bkg->Write(); hTrans_vs_tof_no_bkg_bound1->Write(); hTrans_vs_tof_no_bkg_bound2->Write(); grXsec_vs_tof_no_bkg->Write();
+  fOutput->cd(); hTrans_vs_tof_wo_bkg->Write(); hTrans_vs_tof_wo_bkg_bound1->Write(); hTrans_vs_tof_wo_bkg_bound2->Write(); grXsec_vs_tof_wo_bkg->Write();
   
   // Convert TOF bins to Energy (after background subtraction)
-  grXsec_vs_energy_from_tof_no_bkg = new TGraphAsymmErrors(vec_tof.size());
-  grXsec_vs_energy_from_tof_no_bkg->SetName("grXsec_vs_energy_from_tof_no_bkg");
-  grXsec_vs_energy_from_tof_no_bkg->SetTitle("grXsec_vs_energy_from_tof_no_bkg");
+  grXsec_vs_energy_from_tof_wo_bkg = new TGraphAsymmErrors(vec_tof.size());
+  grXsec_vs_energy_from_tof_wo_bkg->SetName("grXsec_vs_energy_from_tof_wo_bkg");
+  grXsec_vs_energy_from_tof_wo_bkg->SetTitle("grXsec_vs_energy_from_tof_wo_bkg");
 
   for(int i=0;i<vec_tof.size();i++) {
   	//tof = vec_tof.at(i)*1e-3;
   	//energy = Parameters::GetEnergyFromTOF(flightPath, tof, tofoffset)*1000;
-    grXsec_vs_energy_from_tof_no_bkg->SetPoint(i, vec_energy.at(i)/1e3, vec_xsec_tof.at(i));	    
-    //grXsec_vs_energy_from_tof_no_bkg->SetPointError(i, vec_energy_Error_minus.at(i)/1e3, vec_energy_Error_plus.at(i)/1e3, vec_xsec_tof_stat_error.at(i), vec_xsec_tof_stat_error.at(i)); 
-    grXsec_vs_energy_from_tof_no_bkg->SetPointError(i, 0, 0, vec_xsec_tof_stat_error.at(i), vec_xsec_tof_stat_error.at(i));
+    grXsec_vs_energy_from_tof_wo_bkg->SetPoint(i, vec_energy.at(i)/1e3, vec_xsec_tof.at(i));	    
+    //grXsec_vs_energy_from_tof_wo_bkg->SetPointError(i, vec_energy_Error_minus.at(i)/1e3, vec_energy_Error_plus.at(i)/1e3, vec_xsec_tof_stat_error.at(i), vec_xsec_tof_stat_error.at(i)); 
+    grXsec_vs_energy_from_tof_wo_bkg->SetPointError(i, 0, 0, vec_xsec_tof_stat_error.at(i), vec_xsec_tof_stat_error.at(i));
   }
-  fOutput->cd(); grXsec_vs_energy_from_tof_no_bkg->Write(); grXsec_vs_energy_from_tof_no_bkg->Write();
+  fOutput->cd(); grXsec_vs_energy_from_tof_wo_bkg->Write(); grXsec_vs_energy_from_tof_wo_bkg->Write();
   
   
   
   // define vectors to store data
   
-  grTrans_vs_energy_from_tof_no_bkg_total_error = new TGraphAsymmErrors(vec_tof.size());
-  grTrans_vs_energy_from_tof_no_bkg_total_error->SetName("grTrans_vs_energy_from_tof_no_bkg_total_error");
-  grTrans_vs_energy_from_tof_no_bkg_total_error->SetTitle("grTrans_vs_energy_from_tof_no_bkg_total_error");
-  grXsec_vs_energy_from_tof_no_bkg_total_error = new TGraphAsymmErrors(vec_tof.size());
-  grXsec_vs_energy_from_tof_no_bkg_total_error->SetName("grXsec_vs_energy_from_tof_no_bkg_total_error");
-  grXsec_vs_energy_from_tof_no_bkg_total_error->SetTitle("grXsec_vs_energy_from_tof_no_bkg_total_error");
+  grTrans_vs_energy_from_tof_wo_bkg_total_error = new TGraphAsymmErrors(vec_tof.size());
+  grTrans_vs_energy_from_tof_wo_bkg_total_error->SetName("grTrans_vs_energy_from_tof_wo_bkg_total_error");
+  grTrans_vs_energy_from_tof_wo_bkg_total_error->SetTitle("grTrans_vs_energy_from_tof_wo_bkg_total_error");
+  grXsec_vs_energy_from_tof_wo_bkg_total_error = new TGraphAsymmErrors(vec_tof.size());
+  grXsec_vs_energy_from_tof_wo_bkg_total_error->SetName("grXsec_vs_energy_from_tof_wo_bkg_total_error");
+  grXsec_vs_energy_from_tof_wo_bkg_total_error->SetTitle("grXsec_vs_energy_from_tof_wo_bkg_total_error");
   
-  grTrans_vs_energy_from_tof_no_bkg_mc_min = new TGraphAsymmErrors(vec_tof.size());
-  grTrans_vs_energy_from_tof_no_bkg_mc_min->SetName("grTrans_vs_energy_from_tof_no_bkg_mc_min");
-  grTrans_vs_energy_from_tof_no_bkg_mc_min->SetTitle("grTrans_vs_energy_from_tof_no_bkg_mc_min");
+  grTrans_vs_energy_from_tof_wo_bkg_mc_min = new TGraphAsymmErrors(vec_tof.size());
+  grTrans_vs_energy_from_tof_wo_bkg_mc_min->SetName("grTrans_vs_energy_from_tof_wo_bkg_mc_min");
+  grTrans_vs_energy_from_tof_wo_bkg_mc_min->SetTitle("grTrans_vs_energy_from_tof_wo_bkg_mc_min");
   
-  grTrans_vs_energy_from_tof_no_bkg_mc_max = new TGraphAsymmErrors(vec_tof.size());
-  grTrans_vs_energy_from_tof_no_bkg_mc_max->SetName("grTrans_vs_energy_from_tof_no_bkg_mc_max");
-  grTrans_vs_energy_from_tof_no_bkg_mc_max->SetTitle("grTrans_vs_energy_from_tof_no_bkg_mc_max");
+  grTrans_vs_energy_from_tof_wo_bkg_mc_max = new TGraphAsymmErrors(vec_tof.size());
+  grTrans_vs_energy_from_tof_wo_bkg_mc_max->SetName("grTrans_vs_energy_from_tof_wo_bkg_mc_max");
+  grTrans_vs_energy_from_tof_wo_bkg_mc_max->SetTitle("grTrans_vs_energy_from_tof_wo_bkg_mc_max");
   
-  grTrans_vs_energy_from_tof_no_bkg_mc_minus_1sigma = new TGraphAsymmErrors(vec_tof.size());
-  grTrans_vs_energy_from_tof_no_bkg_mc_minus_1sigma->SetName("grTrans_vs_energy_from_tof_no_bkg_mc_minus_1sigma");
-  grTrans_vs_energy_from_tof_no_bkg_mc_minus_1sigma->SetTitle("grTrans_vs_energy_from_tof_no_bkg_mc_minus_1sigma");
+  grTrans_vs_energy_from_tof_wo_bkg_mc_minus_1sigma = new TGraphAsymmErrors(vec_tof.size());
+  grTrans_vs_energy_from_tof_wo_bkg_mc_minus_1sigma->SetName("grTrans_vs_energy_from_tof_wo_bkg_mc_minus_1sigma");
+  grTrans_vs_energy_from_tof_wo_bkg_mc_minus_1sigma->SetTitle("grTrans_vs_energy_from_tof_wo_bkg_mc_minus_1sigma");
   
-  grTrans_vs_energy_from_tof_no_bkg_mc_plus_1sigma = new TGraphAsymmErrors(vec_tof.size());
-  grTrans_vs_energy_from_tof_no_bkg_mc_plus_1sigma->SetName("grTrans_vs_energy_from_tof_no_bkg_mc_plus_1sigma");
-  grTrans_vs_energy_from_tof_no_bkg_mc_plus_1sigma->SetTitle("grTrans_vs_energy_from_tof_no_bkg_mc_plus_1sigma");
+  grTrans_vs_energy_from_tof_wo_bkg_mc_plus_1sigma = new TGraphAsymmErrors(vec_tof.size());
+  grTrans_vs_energy_from_tof_wo_bkg_mc_plus_1sigma->SetName("grTrans_vs_energy_from_tof_wo_bkg_mc_plus_1sigma");
+  grTrans_vs_energy_from_tof_wo_bkg_mc_plus_1sigma->SetTitle("grTrans_vs_energy_from_tof_wo_bkg_mc_plus_1sigma");
   
-  grXsec_vs_energy_from_tof_no_bkg_mc_min = new TGraphAsymmErrors(vec_tof.size());
-  grXsec_vs_energy_from_tof_no_bkg_mc_min->SetName("grXsec_vs_energy_from_tof_no_bkg_mc_min");
-  grXsec_vs_energy_from_tof_no_bkg_mc_min->SetTitle("grXsec_vs_energy_from_tof_no_bkg_mc_min");
+  grXsec_vs_energy_from_tof_wo_bkg_mc_min = new TGraphAsymmErrors(vec_tof.size());
+  grXsec_vs_energy_from_tof_wo_bkg_mc_min->SetName("grXsec_vs_energy_from_tof_wo_bkg_mc_min");
+  grXsec_vs_energy_from_tof_wo_bkg_mc_min->SetTitle("grXsec_vs_energy_from_tof_wo_bkg_mc_min");
   
-  grXsec_vs_energy_from_tof_no_bkg_mc_max = new TGraphAsymmErrors(vec_tof.size());
-  grXsec_vs_energy_from_tof_no_bkg_mc_max->SetName("grXsec_vs_energy_from_tof_no_bkg_mc_max");
-  grXsec_vs_energy_from_tof_no_bkg_mc_max->SetTitle("grXsec_vs_energy_from_tof_no_bkg_mc_max");
+  grXsec_vs_energy_from_tof_wo_bkg_mc_max = new TGraphAsymmErrors(vec_tof.size());
+  grXsec_vs_energy_from_tof_wo_bkg_mc_max->SetName("grXsec_vs_energy_from_tof_wo_bkg_mc_max");
+  grXsec_vs_energy_from_tof_wo_bkg_mc_max->SetTitle("grXsec_vs_energy_from_tof_wo_bkg_mc_max");
   
-  grXsec_vs_energy_from_tof_no_bkg_mc_minus_1sigma = new TGraphAsymmErrors(vec_tof.size());
-  grXsec_vs_energy_from_tof_no_bkg_mc_minus_1sigma->SetName("grXsec_vs_energy_from_tof_no_bkg_mc_minus_1sigma");
-  grXsec_vs_energy_from_tof_no_bkg_mc_minus_1sigma->SetTitle("grXsec_vs_energy_from_tof_no_bkg_mc_minus_1sigma");
+  grXsec_vs_energy_from_tof_wo_bkg_mc_minus_1sigma = new TGraphAsymmErrors(vec_tof.size());
+  grXsec_vs_energy_from_tof_wo_bkg_mc_minus_1sigma->SetName("grXsec_vs_energy_from_tof_wo_bkg_mc_minus_1sigma");
+  grXsec_vs_energy_from_tof_wo_bkg_mc_minus_1sigma->SetTitle("grXsec_vs_energy_from_tof_wo_bkg_mc_minus_1sigma");
   
-  grXsec_vs_energy_from_tof_no_bkg_mc_plus_1sigma = new TGraphAsymmErrors(vec_tof.size());
-  grXsec_vs_energy_from_tof_no_bkg_mc_plus_1sigma->SetName("grXsec_vs_energy_from_tof_no_bkg_mc_plus_1sigma");
-  grXsec_vs_energy_from_tof_no_bkg_mc_plus_1sigma->SetTitle("grXsec_vs_energy_from_tof_no_bkg_mc_plus_1sigma");
+  grXsec_vs_energy_from_tof_wo_bkg_mc_plus_1sigma = new TGraphAsymmErrors(vec_tof.size());
+  grXsec_vs_energy_from_tof_wo_bkg_mc_plus_1sigma->SetName("grXsec_vs_energy_from_tof_wo_bkg_mc_plus_1sigma");
+  grXsec_vs_energy_from_tof_wo_bkg_mc_plus_1sigma->SetTitle("grXsec_vs_energy_from_tof_wo_bkg_mc_plus_1sigma");
   
   for(int i=0;i<vec_tof.size();i++) {
   	//if(vec_tof.at(i)>5e7) continue;
@@ -831,23 +822,23 @@ void Analyze() {
   	xsec = vec_xsec_tof.at(i);
   	xsecError_minus = vec_xsec_tof_total_Error_minus.at(i);
     xsecError_plus = vec_xsec_tof_total_Error_plus.at(i);
-    grXsec_vs_energy_from_tof_no_bkg_total_error->SetPoint(i, energy, xsec);	    
-    grXsec_vs_energy_from_tof_no_bkg_total_error->SetPointError(i, energyError_minus, energyError_plus, xsecError_minus, xsecError_plus); 
+    grXsec_vs_energy_from_tof_wo_bkg_total_error->SetPoint(i, energy, xsec);	    
+    grXsec_vs_energy_from_tof_wo_bkg_total_error->SetPointError(i, energyError_minus, energyError_plus, xsecError_minus, xsecError_plus); 
     transCoeff = vec_trans_tof.at(i);
     transError_minus = vec_trans_tof_total_Error_minus.at(i);
     transError_plus = vec_trans_tof_total_Error_plus.at(i);
-    grTrans_vs_energy_from_tof_no_bkg_total_error->SetPoint(i, energy, transCoeff);	    
-    grTrans_vs_energy_from_tof_no_bkg_total_error->SetPointError(i, energyError_minus, energyError_plus, transError_minus, transError_plus);
+    grTrans_vs_energy_from_tof_wo_bkg_total_error->SetPoint(i, energy, transCoeff);	    
+    grTrans_vs_energy_from_tof_wo_bkg_total_error->SetPointError(i, energyError_minus, energyError_plus, transError_minus, transError_plus);
     
-    grTrans_vs_energy_from_tof_no_bkg_mc_min->SetPoint(i, energy, vec_trans_tof_mc_min.at(i));
-    grTrans_vs_energy_from_tof_no_bkg_mc_max->SetPoint(i, energy, vec_trans_tof_mc_max.at(i));
-    grTrans_vs_energy_from_tof_no_bkg_mc_minus_1sigma->SetPoint(i, energy, vec_trans_tof_mc_minus_1sigma.at(i));
-    grTrans_vs_energy_from_tof_no_bkg_mc_plus_1sigma->SetPoint(i, energy, vec_trans_tof_mc_plus_1sigma.at(i));
+    grTrans_vs_energy_from_tof_wo_bkg_mc_min->SetPoint(i, energy, vec_trans_tof_mc_min.at(i));
+    grTrans_vs_energy_from_tof_wo_bkg_mc_max->SetPoint(i, energy, vec_trans_tof_mc_max.at(i));
+    grTrans_vs_energy_from_tof_wo_bkg_mc_minus_1sigma->SetPoint(i, energy, vec_trans_tof_mc_minus_1sigma.at(i));
+    grTrans_vs_energy_from_tof_wo_bkg_mc_plus_1sigma->SetPoint(i, energy, vec_trans_tof_mc_plus_1sigma.at(i));
     
-    grXsec_vs_energy_from_tof_no_bkg_mc_min->SetPoint(i, energy, vec_xsec_tof_mc_min.at(i));
-    grXsec_vs_energy_from_tof_no_bkg_mc_max->SetPoint(i, energy, vec_xsec_tof_mc_max.at(i));
-    grXsec_vs_energy_from_tof_no_bkg_mc_minus_1sigma->SetPoint(i, energy, vec_xsec_tof_mc_minus_1sigma.at(i));
-    grXsec_vs_energy_from_tof_no_bkg_mc_plus_1sigma->SetPoint(i, energy, vec_xsec_tof_mc_plus_1sigma.at(i));
+    grXsec_vs_energy_from_tof_wo_bkg_mc_min->SetPoint(i, energy, vec_xsec_tof_mc_min.at(i));
+    grXsec_vs_energy_from_tof_wo_bkg_mc_max->SetPoint(i, energy, vec_xsec_tof_mc_max.at(i));
+    grXsec_vs_energy_from_tof_wo_bkg_mc_minus_1sigma->SetPoint(i, energy, vec_xsec_tof_mc_minus_1sigma.at(i));
+    grXsec_vs_energy_from_tof_wo_bkg_mc_plus_1sigma->SetPoint(i, energy, vec_xsec_tof_mc_plus_1sigma.at(i));
         
   }
   for(int i=0;i<vec_tof.size();i++) {
@@ -860,16 +851,16 @@ void Analyze() {
   }
   
   fOutput->cd(); 
-  grXsec_vs_energy_from_tof_no_bkg_total_error->Write(); 
-  grTrans_vs_energy_from_tof_no_bkg_total_error->Write();
-  grTrans_vs_energy_from_tof_no_bkg_mc_min->Write();
-  grTrans_vs_energy_from_tof_no_bkg_mc_max->Write();
-  grTrans_vs_energy_from_tof_no_bkg_mc_minus_1sigma->Write();
-  grTrans_vs_energy_from_tof_no_bkg_mc_plus_1sigma->Write();
-  grXsec_vs_energy_from_tof_no_bkg_mc_min->Write();
-  grXsec_vs_energy_from_tof_no_bkg_mc_max->Write();
-  grXsec_vs_energy_from_tof_no_bkg_mc_minus_1sigma->Write();
-  grXsec_vs_energy_from_tof_no_bkg_mc_plus_1sigma->Write();
+  grXsec_vs_energy_from_tof_wo_bkg_total_error->Write(); 
+  grTrans_vs_energy_from_tof_wo_bkg_total_error->Write();
+  grTrans_vs_energy_from_tof_wo_bkg_mc_min->Write();
+  grTrans_vs_energy_from_tof_wo_bkg_mc_max->Write();
+  grTrans_vs_energy_from_tof_wo_bkg_mc_minus_1sigma->Write();
+  grTrans_vs_energy_from_tof_wo_bkg_mc_plus_1sigma->Write();
+  grXsec_vs_energy_from_tof_wo_bkg_mc_min->Write();
+  grXsec_vs_energy_from_tof_wo_bkg_mc_max->Write();
+  grXsec_vs_energy_from_tof_wo_bkg_mc_minus_1sigma->Write();
+  grXsec_vs_energy_from_tof_wo_bkg_mc_plus_1sigma->Write();
   
  
 }
@@ -925,13 +916,13 @@ void Draw() {
   hTrans_vs_tof->SetMarkerColor(2);
   hTrans_vs_tof->GetYaxis()->SetRangeUser(0,1);
   //hTrans_vs_tof->Draw("HIST");
-  hTrans_vs_tof_no_bkg->GetXaxis()->SetTitle("TOF (ns)");
-  hTrans_vs_tof_no_bkg->GetYaxis()->SetTitle("Transmission");
-  hTrans_vs_tof_no_bkg->SetLineColor(1);
-  hTrans_vs_tof_no_bkg->SetMarkerStyle(20);
-  hTrans_vs_tof_no_bkg->SetMarkerColor(1);
-  hTrans_vs_tof_no_bkg->GetYaxis()->SetRangeUser(0,1);
-  hTrans_vs_tof_no_bkg->Draw("ep");
+  hTrans_vs_tof_wo_bkg->GetXaxis()->SetTitle("TOF (ns)");
+  hTrans_vs_tof_wo_bkg->GetYaxis()->SetTitle("Transmission");
+  hTrans_vs_tof_wo_bkg->SetLineColor(1);
+  hTrans_vs_tof_wo_bkg->SetMarkerStyle(20);
+  hTrans_vs_tof_wo_bkg->SetMarkerColor(1);
+  hTrans_vs_tof_wo_bkg->GetYaxis()->SetRangeUser(0,1);
+  hTrans_vs_tof_wo_bkg->Draw("ep");
   
   double tof = 0.;
   double t = 0.;
@@ -968,7 +959,7 @@ void Draw() {
   
   l[ir] = new TLegend(0.55,0.7,0.85,0.85);
   //l[ir]->AddEntry(hTrans_vs_tof,"ARTIE w/ bkg","l");
-  l[ir]->AddEntry(hTrans_vs_tof_no_bkg,"ARTIE w/o bkg","l");
+  l[ir]->AddEntry(hTrans_vs_tof_wo_bkg,"ARTIE w/o bkg","l");
   l[ir]->AddEntry(hTrans_vs_tof_ENDF,"ENDF","l");
   l[ir]->AddEntry(hTrans_vs_tof_ENDF_conv,"ENDF smeared","l");
   l[ir]->AddEntry(hTrans_vs_tof_Winters,"EXFOR","l");
@@ -988,13 +979,13 @@ void Draw() {
   grXsec_vs_tof->GetXaxis()->SetRangeUser(0,1e7);
   grXsec_vs_tof->GetYaxis()->SetRangeUser(0.01,10);
   grXsec_vs_tof->Draw("AP");
-  grXsec_vs_tof_no_bkg->SetLineColor(2);
-  grXsec_vs_tof_no_bkg->SetMarkerStyle(20);
-  grXsec_vs_tof_no_bkg->SetMarkerColor(2);  
-  grXsec_vs_tof_no_bkg->Draw("PEsame");
+  grXsec_vs_tof_wo_bkg->SetLineColor(2);
+  grXsec_vs_tof_wo_bkg->SetMarkerStyle(20);
+  grXsec_vs_tof_wo_bkg->SetMarkerColor(2);  
+  grXsec_vs_tof_wo_bkg->Draw("PEsame");
   l[ir] = new TLegend(0.55,0.7,0.85,0.85);
   l[ir]->AddEntry(grXsec_vs_tof,"Before bkg subtraction","l");
-  l[ir]->AddEntry(grXsec_vs_tof_no_bkg,"After bkg subtraction","l");
+  l[ir]->AddEntry(grXsec_vs_tof_wo_bkg,"After bkg subtraction","l");
   l[ir]->Draw("same");
   fOutput->cd(); c[ir]->Write();
   c[ir]->Print("../stage2_result/c3_Xsection_vs_TOF.png");
@@ -1019,7 +1010,7 @@ void Draw() {
   hEneLogBin_LAr_bkg->SetLineStyle(3);
   hEneLogBin_LAr_bkg->Scale(1.0/qbeamtot_lar);
   hEneLogBin_LAr_bkg->Draw("histsame");
-  //hEneLogBin_LAr_no_bkg->Scale(1.0/qbeamtot_lar);  
+  //hEneLogBin_LAr_wo_bkg->Scale(1.0/qbeamtot_lar);  
   l[ir] = new TLegend(0.55,0.7,0.85,0.85);
   l[ir]->AddEntry(hEneLogBin_GAr,"GAr","l");
   l[ir]->AddEntry(hEneLogBin_LAr,"LAr","l");
@@ -1056,15 +1047,16 @@ void Draw() {
   c[ir] = new TCanvas(Form("c%d", ir), Form("c%d", ir), 20*ir, 20*ir, 700, 500);
   c[ir]->cd();
   
-  grTrans_vs_energy_from_tof_no_bkg_total_error->SetLineColor(1);
-  grTrans_vs_energy_from_tof_no_bkg_total_error->SetMarkerStyle(20);
-  grTrans_vs_energy_from_tof_no_bkg_total_error->SetMarkerColor(1);
-  grTrans_vs_energy_from_tof_no_bkg_total_error->GetYaxis()->SetRangeUser(0,1);
-  grTrans_vs_energy_from_tof_no_bkg_total_error->SetFillColor(kGray);
-  grTrans_vs_energy_from_tof_no_bkg_total_error->GetXaxis()->SetRangeUser(20,200);
-  grTrans_vs_energy_from_tof_no_bkg_total_error->GetXaxis()->SetTitle("E(keV)");
-  grTrans_vs_energy_from_tof_no_bkg_total_error->GetYaxis()->SetTitle("Transmission");
-  //grTrans_vs_energy_from_tof_no_bkg_total_error->Draw("ap");
+  grTrans_vs_energy_from_tof_wo_bkg_total_error->SetLineColor(1);
+  grTrans_vs_energy_from_tof_wo_bkg_total_error->SetMarkerStyle(20);
+  grTrans_vs_energy_from_tof_wo_bkg_total_error->SetMarkerColor(1);
+  grTrans_vs_energy_from_tof_wo_bkg_total_error->GetYaxis()->SetRangeUser(0,1);
+  grTrans_vs_energy_from_tof_wo_bkg_total_error->SetFillColor(kGray);
+  grTrans_vs_energy_from_tof_wo_bkg_total_error->GetXaxis()->SetRangeUser(20,200);
+  grTrans_vs_energy_from_tof_wo_bkg_total_error->GetXaxis()->SetTitle("E(keV)");
+  grTrans_vs_energy_from_tof_wo_bkg_total_error->GetYaxis()->SetTitle("Transmission");
+  //grTrans_vs_energy_from_tof_wo_bkg_total_error->Draw("ap");
+  grTrans_vs_energy_from_tof_wo_bkg_total_error->SetFillColor(kGray);
   
   int nWinters = grWinters_scale2keV->GetN();
   grTrans_vs_energy_Winters = new TGraphErrors(nWinters);
@@ -1082,13 +1074,13 @@ void Draw() {
   }
   
   
-  int npoints = grTrans_vs_energy_from_tof_no_bkg_total_error->GetN();
+  int npoints = grTrans_vs_energy_from_tof_wo_bkg_total_error->GetN();
   grTrans_vs_energy_ENDF = new TGraph(npoints);
   grTrans_vs_energy_ENDF_conv = new TGraph(npoints);
   
   
   for(int i=0;i<npoints;i++) {
-  	e = grTrans_vs_energy_from_tof_no_bkg_total_error->GetPointX(i);
+  	e = grTrans_vs_energy_from_tof_wo_bkg_total_error->GetPointX(i);
     
     //ENDF
     xsec = grENDF->Eval(e*1e3);
@@ -1113,7 +1105,7 @@ void Draw() {
   grTrans_vs_energy_ENDF->SetLineWidth(2);
   grTrans_vs_energy_ENDF->SetLineStyle(2);
   grTrans_vs_energy_ENDF->SetLineColor(4);
-  grTrans_vs_energy_ENDF->GetYaxis()->SetRangeUser(0,1);
+  grTrans_vs_energy_ENDF->GetYaxis()->SetRangeUser(0,1.1);
   grTrans_vs_energy_ENDF->GetXaxis()->SetRangeUser(20,70);
   grTrans_vs_energy_ENDF->GetXaxis()->SetTitle("E(keV)");
   grTrans_vs_energy_ENDF->GetYaxis()->SetTitle("Transmission");
@@ -1129,12 +1121,12 @@ void Draw() {
   grTrans_vs_energy_Winters->SetLineColor(2);
   grTrans_vs_energy_Winters->SetMarkerColor(2);
   grTrans_vs_energy_Winters->SetFillColor(kCyan-9);
-  grTrans_vs_energy_Winters->Draw("l 3 same");
+  grTrans_vs_energy_Winters->Draw("3 same");
   TGraphAsymmErrors* grclone = (TGraphAsymmErrors*)grTrans_vs_energy_Winters->Clone();
-  grclone->Draw("l same");
+  grclone->Draw("l X same");
   
   
-  grTrans_vs_energy_from_tof_no_bkg_total_error->Draw("psame");
+  grTrans_vs_energy_from_tof_wo_bkg_total_error->Draw("psame");
   
   l[ir] = new TLegend(0.5,0.6,0.8,0.85);
   //l[ir]->AddEntry(hTrans_vs_tof,"ARTIE w/ bkg","l");
@@ -1142,7 +1134,7 @@ void Draw() {
   l[ir]->AddEntry(grTrans_vs_energy_ENDF,"ENDF unsmeared","l");
   l[ir]->AddEntry(grTrans_vs_energy_ENDF_conv,"ENDF smeared","l");
   l[ir]->AddEntry(grTrans_vs_energy_Winters,"EXFOR","lf");
-  l[ir]->AddEntry(grTrans_vs_energy_from_tof_no_bkg_total_error,"ARTIE","p");
+  l[ir]->AddEntry(grTrans_vs_energy_from_tof_wo_bkg_total_error,"ARTIE","p");
   
   l[ir]->Draw("same");
   gPad->RedrawAxis();
@@ -1154,14 +1146,14 @@ void Draw() {
   outfile.open("Transmission.txt", ios::out);
   outfile<<"energy (keV)"<<"\t"<<"transmission"<<"\t"<<"error_high"<<"\t"<<"error_low"<<endl;
   for(int i=0;i<npoints;i++) {
-    outfile<<grTrans_vs_energy_from_tof_no_bkg_total_error->GetPointX(i)<<"\t"
-    <<grTrans_vs_energy_from_tof_no_bkg_total_error->GetPointY(i)<<"\t"
-    <<grTrans_vs_energy_from_tof_no_bkg_total_error->GetErrorYhigh(i)<<"\t"
-    <<grTrans_vs_energy_from_tof_no_bkg_total_error->GetErrorYlow(i)<<endl;
+    outfile<<grTrans_vs_energy_from_tof_wo_bkg_total_error->GetPointX(i)<<"\t"
+    <<grTrans_vs_energy_from_tof_wo_bkg_total_error->GetPointY(i)<<"\t"
+    <<grTrans_vs_energy_from_tof_wo_bkg_total_error->GetErrorYhigh(i)<<"\t"
+    <<grTrans_vs_energy_from_tof_wo_bkg_total_error->GetErrorYlow(i)<<endl;
   }
   outfile.close();
   TFile *f2 = new TFile("Transmission.root", "recreate");
-  grTrans_vs_energy_from_tof_no_bkg_total_error->Write();
+  grTrans_vs_energy_from_tof_wo_bkg_total_error->Write();
   f2->Write();
   f2->Close();
   
@@ -1178,7 +1170,8 @@ void Draw() {
   grENDF_scale2keV->GetXaxis()->SetRangeUser(20, 70);
   grENDF_scale2keV->GetYaxis()->SetTitle("#sigma_{tot} (b)");
   //grENDF_scale2keV->GetYaxis()->SetRangeUser(-0.04, 0.6);
-  grENDF_scale2keV->GetYaxis()->SetRangeUser(4e-3, 6);
+  grENDF_scale2keV->GetYaxis()->SetRangeUser(2e-3, 6);
+  grENDF_scale2keV-> GetXaxis()->SetNdivisions(510, kTRUE);
   grENDF_scale2keV->SetLineWidth(2);
   grENDF_scale2keV->SetLineStyle(2);
   grENDF_scale2keV->SetLineColor(4);
@@ -1193,16 +1186,16 @@ void Draw() {
   grWinters_scale2keV->SetFillColor(kCyan-9);
   grWinters_scale2keV->Draw("lsame 3");
   
-  grXsec_vs_energy_from_tof_no_bkg_total_error->SetFillColor(kGray);
-  grXsec_vs_energy_from_tof_no_bkg_total_error->Draw("PZsame 2");
+  grXsec_vs_energy_from_tof_wo_bkg_total_error->SetFillColor(kGray);
+  grXsec_vs_energy_from_tof_wo_bkg_total_error->Draw("PZsame 2");
   
-  grXsec_vs_energy_from_tof_no_bkg->SetLineColor(1);
-  grXsec_vs_energy_from_tof_no_bkg->SetMarkerStyle(20);
-  grXsec_vs_energy_from_tof_no_bkg->SetMarkerSize(1.0);
-  grXsec_vs_energy_from_tof_no_bkg->SetMarkerColor(1);
-  //grXsec_vs_energy_from_tof_no_bkg->SetFillColor(kGreen-10);
-  //grXsec_vs_energy_from_tof_no_bkg->Draw("PZsame E3");
-  grXsec_vs_energy_from_tof_no_bkg->Draw("PZSame");  
+  grXsec_vs_energy_from_tof_wo_bkg->SetLineColor(1);
+  grXsec_vs_energy_from_tof_wo_bkg->SetMarkerStyle(20);
+  grXsec_vs_energy_from_tof_wo_bkg->SetMarkerSize(1.0);
+  grXsec_vs_energy_from_tof_wo_bkg->SetMarkerColor(1);
+  //grXsec_vs_energy_from_tof_wo_bkg->SetFillColor(kGreen-10);
+  //grXsec_vs_energy_from_tof_wo_bkg->Draw("PZsame E3");
+  grXsec_vs_energy_from_tof_wo_bkg->Draw("PZSame");  
   
 
   grENDF_scale2keV->DrawClone("lsame");
@@ -1218,8 +1211,8 @@ void Draw() {
   l[ir]->AddEntry(grENDF_scale2keV,"ENDF unsmeared","l");
   l[ir]->AddEntry(grENDF_conv_scale2keV,"ENDF smeared","l");
   l[ir]->AddEntry(grWinters_scale2keV,"EXFOR","lf");
-  l[ir]->AddEntry(grXsec_vs_energy_from_tof_no_bkg_total_error,"ARTIE","pe");
-  //l[ir]->AddEntry(grXsec_vs_energy_from_tof_no_bkg_total_error,"Total uncertainty","f");
+  l[ir]->AddEntry(grXsec_vs_energy_from_tof_wo_bkg,"ARTIE","pe");
+//  l[ir]->AddEntry(grXsec_vs_energy_from_tof_wo_bkg_total_error,"Uncertainty","f");
   l[ir]->Draw("same");
   gPad->RedrawAxis();
   fOutput->cd(); c[ir]->Write();
@@ -1231,20 +1224,20 @@ double GetXsectionStatisticalErrors(double larCount, double larBkg,
 	                                 double garCount, double garBkg, 
                                    double larQbeam, double garQbeam) {
 
-  double larError_rel = sqrt(larCount)/(larCount-larBkg);
-  double garError_rel = sqrt(garCount)/(garCount-garBkg);
-  double larbkgError_rel = sqrt(larBkg)/(larCount-larBkg);
-  double garbkgError_rel = sqrt(garBkg)/(garCount-garBkg);
-  double larQbeamError_rel = sqrt(larQbeam)/larQbeam;
-  double garQbeamError_rel = sqrt(garQbeam)/garQbeam;
-  double statError_transmission_rel = sqrt(TMath::Power(larError_rel, 2) 
-  	                                        + TMath::Power(garError_rel, 2) 
-                                            + TMath::Power(larbkgError_rel, 2) 
-                                            + TMath::Power(garbkgError_rel, 2) 
-                                            + TMath::Power(larQbeamError_rel, 2) 
-                                            + TMath::Power(garQbeamError_rel, 2)
+  double larError_frac = sqrt(larCount)/(larCount-larBkg);
+  double garError_frac = sqrt(garCount)/(garCount-garBkg);
+  double larbkgError_frac = sqrt(larBkg)/(larCount-larBkg);
+  double garbkgError_frac = sqrt(garBkg)/(garCount-garBkg);
+  double larQbeamError_frac = sqrt(larQbeam)/larQbeam;
+  double garQbeamError_frac = sqrt(garQbeam)/garQbeam;
+  double statError_transmission_frac = sqrt(TMath::Power(larError_frac, 2) 
+  	                                        + TMath::Power(garError_frac, 2) 
+                                            + TMath::Power(larbkgError_frac, 2) 
+                                            + TMath::Power(garbkgError_frac, 2) 
+                                            + TMath::Power(larQbeamError_frac, 2) 
+                                            + TMath::Power(garQbeamError_frac, 2)
                                           );
-  double statError_xsection_abs = 1.0/n_LAr * statError_transmission_rel;
+  double statError_xsection_abs = 1.0/n_LAr * statError_transmission_frac;
   
   return statError_xsection_abs;
 }
@@ -1253,27 +1246,27 @@ std::vector<double> GetXsectionSystematicErrors(double larCount, double larBkg, 
 	                                 double garCount, double garBkg, double garBkg_high, double garBkg_low,
                                    double larQbeam, double garQbeam, 
                                    double xsec, double xsec_low, double xsec_high, TString option) {
-  double larbkgError_rel = sqrt(larBkg)/(larCount-larBkg);
-  double garbkgError_rel = sqrt(garBkg)/(garCount-garBkg);
-  double larbkgError_minus_rel, larbkgError_plus_rel, garbkgError_minus_rel, garbkgError_plus_rel;
-  double sysError_transmission_minus_rel, sysError_transmission_plus_rel;
+  double larbkgError_frac = sqrt(larBkg)/(larCount-larBkg);
+  double garbkgError_frac = sqrt(garBkg)/(garCount-garBkg);
+  double larbkgError_minus_frac, larbkgError_plus_frac, garbkgError_minus_frac, garbkgError_plus_frac;
+  double sysError_transmission_minus_frac, sysError_transmission_plus_frac;
   double sysError_xsection_bkg_minus_abs, sysError_xsection_bkg_plus_abs;
   double sysError_xsection_minus_abs, sysError_xsection_plus_abs;
   if(option=="normal") {
-  	larbkgError_minus_rel = (larBkg-larBkg_low)/(larCount-larBkg);
-    larbkgError_plus_rel = (larBkg_high-larBkg)/(larCount-larBkg); 
-    garbkgError_minus_rel = (garBkg-garBkg_low)/(garCount-garBkg);
-    garbkgError_plus_rel = (garBkg_high-garBkg)/(garCount-garBkg);	
+  	larbkgError_minus_frac = (larBkg-larBkg_low)/(larCount-larBkg);
+    larbkgError_plus_frac = (larBkg_high-larBkg)/(larCount-larBkg); 
+    garbkgError_minus_frac = (garBkg-garBkg_low)/(garCount-garBkg);
+    garbkgError_plus_frac = (garBkg_high-garBkg)/(garCount-garBkg);	
     
-  	sysError_transmission_minus_rel = sqrt(TMath::Power(larbkgError_plus_rel, 2) 
-    	                                      + TMath::Power(garbkgError_minus_rel, 2) 
+  	sysError_transmission_minus_frac = sqrt(TMath::Power(larbkgError_plus_frac, 2) 
+    	                                      + TMath::Power(garbkgError_minus_frac, 2) 
                                           );
-    sysError_transmission_plus_rel = sqrt(TMath::Power(larbkgError_minus_rel, 2) 
-                                           	+ TMath::Power(garbkgError_plus_rel, 2)
+    sysError_transmission_plus_frac = sqrt(TMath::Power(larbkgError_minus_frac, 2) 
+                                           	+ TMath::Power(garbkgError_plus_frac, 2)
                                           );
     // calculate systematic error due to background modeling
-    sysError_xsection_bkg_minus_abs = 1.0/n_LAr * sysError_transmission_plus_rel; //anti-correlated
-    sysError_xsection_bkg_plus_abs = 1.0/n_LAr * sysError_transmission_minus_rel; // anti-correlated
+    sysError_xsection_bkg_minus_abs = 1.0/n_LAr * sysError_transmission_plus_frac; //anti-correlated
+    sysError_xsection_bkg_plus_abs = 1.0/n_LAr * sysError_transmission_minus_frac; // anti-correlated
   
     // get systematic errors from the Parameter.C
     sysError_xsection_minus_abs = Parameters::GetSystematicError_minus()*xsec;
@@ -1285,7 +1278,7 @@ std::vector<double> GetXsectionSystematicErrors(double larCount, double larBkg, 
   }  
   
   else if(option=="conservative") {
-  	// get systematic errors due to background modeling
+  	// get systematic errors calculated by toy mc model 
     double sysError_xsection_bkg_minus_abs = xsec - xsec_low;
     double sysError_xsection_bkg_plus_abs = xsec_high - xsec;
   
@@ -1296,7 +1289,7 @@ std::vector<double> GetXsectionSystematicErrors(double larCount, double larBkg, 
     // calculate total systematic errors
     sysError_xsection_minus_abs = sqrt(TMath::Power(sysError_xsection_bkg_minus_abs, 2) + TMath::Power(sysError_xsection_minus_abs, 2));
     sysError_xsection_plus_abs = sqrt(TMath::Power(sysError_xsection_bkg_plus_abs, 2) + TMath::Power(sysError_xsection_plus_abs, 2));
-  }  
+  }
   else cout<<"Error in GetXsectionSystematicErrors(): Wrong option for error calculation!"<<endl;
   std::vector<double> sysErrors = {sysError_xsection_minus_abs, sysError_xsection_plus_abs};
   return sysErrors;
@@ -1330,38 +1323,38 @@ std::vector<double> GetTransmissionTotalErrors(double larCount, double larBkg, d
                                    double larQbeam, double garQbeam, 
                                    double xsec, double xsec_low, double xsec_high, TString option) {
   option = "normal";
-  double larQbeamError_rel = sqrt(larQbeam)/larQbeam;
-  double garQbeamError_rel = sqrt(garQbeam)/garQbeam;
-  double larError_rel = sqrt(larCount)/(larCount-larBkg);
-  double garError_rel = sqrt(garCount)/(garCount-garBkg);
-  double larbkgError_rel = sqrt(larBkg)/(larCount-larBkg);
-  double garbkgError_rel = sqrt(garBkg)/(garCount-garBkg);
-  double larbkgError_minus_rel, larbkgError_plus_rel, garbkgError_minus_rel, garbkgError_plus_rel;
-  double statError_transmission_minus_rel, statError_transmission_plus_rel;
+  double larQbeamError_frac = sqrt(larQbeam)/larQbeam;
+  double garQbeamError_frac = sqrt(garQbeam)/garQbeam;
+  double larError_frac = sqrt(larCount)/(larCount-larBkg);
+  double garError_frac = sqrt(garCount)/(garCount-garBkg);
+  double larbkgError_frac = sqrt(larBkg)/(larCount-larBkg);
+  double garbkgError_frac = sqrt(garBkg)/(garCount-garBkg);
+  double larbkgError_minus_frac, larbkgError_plus_frac, garbkgError_minus_frac, garbkgError_plus_frac;
+  double statError_transmission_minus_frac, statError_transmission_plus_frac;
   double statError_xsection_minus_abs, statError_xsection_plus_abs;
   double sysError_xsection_minus_abs, sysError_xsection_plus_abs; //separately calculated. 
   double totalError_xsection_minus_abs, totalError_xsection_plus_abs;
   if(option=="normal") {
-    larbkgError_minus_rel = (larBkg-larBkg_low)/(larCount-larBkg);
-    larbkgError_plus_rel = (larBkg_high-larBkg)/(larCount-larBkg); 
-    garbkgError_minus_rel = (garBkg-garBkg_low)/(garCount-garBkg);
-    garbkgError_plus_rel = (garBkg_high-garBkg)/(garCount-garBkg);	
-    statError_transmission_minus_rel = sqrt(larError_rel*larError_rel + garError_rel*garError_rel + 
-                                           larbkgError_minus_rel*larbkgError_minus_rel + garbkgError_minus_rel*garbkgError_minus_rel + 
-                                           larQbeamError_rel*larQbeamError_rel + garQbeamError_rel*garQbeamError_rel);
-    statError_transmission_plus_rel = sqrt(larError_rel*larError_rel + garError_rel*garError_rel + 
-                                           larbkgError_plus_rel*larbkgError_plus_rel + garbkgError_plus_rel*garbkgError_plus_rel + 
-                                           larQbeamError_rel*larQbeamError_rel + garQbeamError_rel*garQbeamError_rel);
+    larbkgError_minus_frac = (larBkg-larBkg_low)/(larCount-larBkg);
+    larbkgError_plus_frac = (larBkg_high-larBkg)/(larCount-larBkg); 
+    garbkgError_minus_frac = (garBkg-garBkg_low)/(garCount-garBkg);
+    garbkgError_plus_frac = (garBkg_high-garBkg)/(garCount-garBkg);	
+    statError_transmission_minus_frac = sqrt(larError_frac*larError_frac + garError_frac*garError_frac + 
+                                           larbkgError_minus_frac*larbkgError_minus_frac + garbkgError_minus_frac*garbkgError_minus_frac + 
+                                           larQbeamError_frac*larQbeamError_frac + garQbeamError_frac*garQbeamError_frac);
+    statError_transmission_plus_frac = sqrt(larError_frac*larError_frac + garError_frac*garError_frac + 
+                                           larbkgError_plus_frac*larbkgError_plus_frac + garbkgError_plus_frac*garbkgError_plus_frac + 
+                                           larQbeamError_frac*larQbeamError_frac + garQbeamError_frac*garQbeamError_frac);
   }
   else if(option=="conservative") {
-    statError_transmission_minus_rel = sqrt(larError_rel*larError_rel + garError_rel*garError_rel + 
-                                    larbkgError_rel*larbkgError_rel+ garbkgError_rel*garbkgError_rel + 
-                                    larQbeamError_rel*larQbeamError_rel + garQbeamError_rel*garQbeamError_rel);
-    statError_transmission_plus_rel = statError_transmission_minus_rel;
+    statError_transmission_minus_frac = sqrt(larError_frac*larError_frac + garError_frac*garError_frac + 
+                                    larbkgError_frac*larbkgError_frac+ garbkgError_frac*garbkgError_frac + 
+                                    larQbeamError_frac*larQbeamError_frac + garQbeamError_frac*garQbeamError_frac);
+    statError_transmission_plus_frac = statError_transmission_minus_frac;
     
   }
   else cout<<"Error in GetXsectionTotalErrors(): Wrong option for error calculation!"<<endl;
   
-  std::vector<double> totalErrors = {statError_transmission_minus_rel, statError_transmission_plus_rel};
+  std::vector<double> totalErrors = {statError_transmission_minus_frac, statError_transmission_plus_frac};
   return totalErrors;
 }

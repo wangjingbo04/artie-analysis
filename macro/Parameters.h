@@ -30,6 +30,8 @@ public :
   static TGraph* GetENDFAl6061_Convoluted();  
   static TGraph* GetENDFCarbon_Convoluted();  
   static TGraph* GetENDFCarbon(); 
+  static TH1D* GetLAr_120minRate();
+  static TH1D* GetAir_120minRate();
   static std::vector<int> GetLArRuns();
   static std::vector<int> GetGArRuns();
   static std::vector<int> GetAlumRuns();
@@ -49,6 +51,8 @@ private:
   TGraph* ENDFAl6061_Convoluted();
   TGraph* ENDFCarbon();
   TGraph* ENDFCarbon_Convoluted();
+  TH1D* LAr_120minRate();
+  TH1D* Air_120minRate();
 	Bool_t Read_Moderation_Time_Correction();
 	Double_t fArTargetLength;
 	Double_t fT0Resolution;
@@ -77,6 +81,8 @@ private:
   TGraph* grENDFAl6061_conv; // convoluted Al6061 ENDF cross section
   TGraph* grENDFCarbon; // natrual carbon ENDF cross section
   TGraph* grENDFCarbon_conv; // natrual carbon ENDF cross section
+  TH1D* fLAr_120minRate; // beam rate through liquid argon target binned with 2 hours. 
+  TH1D* fAir_120minRate; // beam rate through air target binned with 2 hours. 
   std::vector<int> fLArRunNos; // liquid argon runs used for analysis
   std::vector<int> fGArRunNos; // gaseous argon runs used for analysis
   std::vector<int> fAlumRunNos; // aluminium runs
