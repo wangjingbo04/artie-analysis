@@ -66,7 +66,11 @@ This script read the unpacked file in ../stage0_root and loop over all the event
 
 Go the the directory "macro"
 
->: root ArgonXsec.C
+>: root ArgonXsec.C (old analysis not used anymore)
+
+or 
+
+>: root ArgonXsec_toyMC.C (with updated analysis on uncertainty)
 
 The output results are saved in the directory ../stage1_result
 

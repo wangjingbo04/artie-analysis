@@ -13,15 +13,16 @@ public :
   Parameters();
   virtual ~Parameters();
   static Parameters* Instance();
-  static Double_t GetT0Resolution();
-  static Double_t GetDetectorResolution();
-  static Double_t GetFlightPath();
-  static Double_t GetTofOffset();
-  static Double_t GetTimeStampOffset();
-  static Double_t GetColumnDensity(TString target);
-  static Double_t GetEnergyFromTOF(Double_t l, Double_t tof, Double_t dt);  // keV
-  static Double_t GetTOFFromEnergy(Double_t l, Double_t e, Double_t dt);  // us
-  static Double_t CalibrateTOF(Double_t tof_raw);
+  static double GetT0Resolution();
+  static double GetDetectorResolution();
+  static double GetFlightPath();
+  static double GetTofOffset();
+  static double GetTimeStampOffset();
+  static double GetColumnDensity(TString target);
+  static double GetEnergyFromTOF(double l, double tof, double dt);  // keV
+  static double GetTOFFromEnergy(double l, double e, double dt);  // us
+  static double CalibrateTOF(double tof_raw);
+  static double GetLArLongtermFracError();
   static TGraph* GetTOFCorrectionGraph();
   static TGraphErrors* GetWintersXsec();
   static TGraph* GetENDFArgon();
@@ -38,8 +39,11 @@ public :
   static std::vector<int> GetAlumGArRuns();
   static std::vector<int> GetCarbonRuns();
   static std::vector<int> GetCarbonGArRuns();
-  static Double_t GetSystematicError_plus();
-  static Double_t GetSystematicError_minus();
+  static double GetSystematicError_plus();
+  static double GetSystematicError_minus();
+  static std::vector<double> GetEffectiveDensityFracErrors();
+  static std::vector<double> GetLArCount_FillPeriodCut_FracErrors();
+  static std::vector<double> GetLArCount_IceBuildup_FracErrors();
   static void PrintParameters();  
 
 private:
@@ -54,24 +58,24 @@ private:
   TH1D* LAr_120minRate();
   TH1D* Air_120minRate();
 	Bool_t Read_Moderation_Time_Correction();
-	Double_t fArTargetLength;
-	Double_t fT0Resolution;
-	Double_t fDetectorResolution;
-  Double_t fFlightPath; // m 
-  Double_t fTofOffset; // us
-  Double_t fNeutronMass; // MeV
-  Double_t fSpeedOfLight; // m/us
-  Double_t fColumnDensityAr; // atoms/barn, effective density  
-  Double_t fColumnDensityCarbon;
-  Double_t fColumnDensityAlum;
-  Double_t fColumnDensityAirNitrogen; // atoms/barn, effective density  
-  Double_t fColumnDensityAirOxygen; // atoms/barn, effective density  
-  Double_t fLArTargetDensity; // measured at UC Davis
-  Double_t fGArDensityStp; // in uint g/cm^3
-  Double_t fGArTargetDensity; // in uint g/cm^3
-  Double_t fAtmPressure; // in unit mbar
-  Double_t fAtmTemperature; // in unit K
-  Double_t fTimeStampOffset; // arbitrary offset between consecutive files
+	double fArTargetLength;
+	double fT0Resolution;
+	double fDetectorResolution;
+  double fFlightPath; // m 
+  double fTofOffset; // us
+  double fNeutronMass; // MeV
+  double fSpeedOfLight; // m/us
+  double fColumnDensityAr; // atoms/barn, effective density  
+  double fColumnDensityCarbon;
+  double fColumnDensityAlum;
+  double fColumnDensityAirNitrogen; // atoms/barn, effective density  
+  double fColumnDensityAirOxygen; // atoms/barn, effective density  
+  double fLArTargetDensity; // measured at UC Davis
+  double fGArDensityStp; // in uint g/cm^3
+  double fGArTargetDensity; // in uint g/cm^3
+  double fAtmPressure; // in unit mbar
+  double fAtmTemperature; // in unit K
+  double fTimeStampOffset; // arbitrary offset between consecutive files
   TString fTOFCorrFileName;
   TGraph* fTOFCorr;
   TGraphErrors *grWinters; // Winters' cross section measurement in 1990s
@@ -89,8 +93,12 @@ private:
   std::vector<int> fAlumGArRunNos; // gaseous runs used for aluminium analysis
   std::vector<int> fCarbonRunNos; 
   std::vector<int> fCarbonGArRunNos; 
-  Double_t fSystematicError_plus;
-  Double_t fSystematicError_minus;
+  double fSystematicError_plus;
+  double fSystematicError_minus;
+  
+  std::vector<double> fEffectiveDensityFracErrors;
+  std::vector<double> fLArCount_FillPeriodCut_FracErrors;
+  std::vector<double> fLArCount_IceBuildup_FracErrors;
 };
 
 #endif

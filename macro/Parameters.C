@@ -28,7 +28,7 @@ void Parameters::Initialize() {
   fSpeedOfLight = 299.792458; // m/us
   //fColumnDensityAr = 3.4955; // atoms/barn, effective density
   //fColumnDensityAr = 3.29; // atoms/barn, effective density
-  fColumnDensityAr = 3.3367690; // atoms/barn, Tyler's effective density
+  fColumnDensityAr = 3.3367690; // atoms/barn, Tyler's effective densit
   //fColumnDensityAr = 3.308; // atoms/barn, Bob's effective density
   fColumnDensityCarbon = 0.07; // atoms/barn, effective density
   fColumnDensityAlum =  0.1525;
@@ -37,9 +37,16 @@ void Parameters::Initialize() {
   fAtmPressure = 801.4; // Avg: 801.4 mbar; Min: 789.8 mbar; Max: 811 mbar (numbers from Yash)
   fAtmTemperature = 281.55; //unit in K. average=8.4C, Max = 23.8C, Min = -12 C (Numbers from Yash)
   fGArDensityStp = 0.00178; // in uint g/cm^3
-  fLArTargetDensity = 1.318; // g/cm^3
+  fLArTargetDensity = 1.318; // g/cm^3  
   fGArTargetDensity = fGArDensityStp*(fAtmPressure/1013.25)*(273.15/fAtmTemperature);
   fTimeStampOffset = 1.e3; // arbitrary offset between consecutive files
+  
+  // parameter uncertainty
+  fEffectiveDensityFracErrors = {0.013, 0.013}; // double-sided fractional error on effective density
+  fLArCount_FillPeriodCut_FracErrors = {0.0014, 0.}; // one-sided positive fractional error on LAr count due to overall stability
+  fLArCount_IceBuildup_FracErrors = {0.019, 0.}; //one-sided positive fractional error on LAr count due to ice buildup (average effect)
+  
+  // TOF calibration file
   fTOFCorrFileName = "../TOF_Corrections/TOF_Corrections.root";
   Read_Moderation_Time_Correction();
 //  fLArRunNos = {20831, 20832, 20834, 20835, 20836, 20837, 20838, 20839, 20840, // 10/11/2019
@@ -384,6 +391,16 @@ Bool_t Parameters::Read_Moderation_Time_Correction() {
   }
 	fTOFCorr = (TGraph*)f.Get("TOF_Corrections");
 	return true;
+}
+
+std::vector<double> Parameters::GetEffectiveDensityFracErrors() {
+  return Instance()->fEffectiveDensityFracErrors;	
+}
+std::vector<double> Parameters::GetLArCount_FillPeriodCut_FracErrors() {
+  return Instance()->fLArCount_FillPeriodCut_FracErrors;	
+}
+std::vector<double> Parameters::GetLArCount_IceBuildup_FracErrors() {
+  return Instance()->fLArCount_IceBuildup_FracErrors;	
 }
 
 void Parameters::PrintParameters() { 
